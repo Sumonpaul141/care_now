@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "pm",
+  "agents": {
+    "build": {
+      "description": "Default CareNow implementation agent. Follows brain docs, AGENTS.md guardrails, and the project task workflow.",
+      "mode": "primary"
+    },
+    "pm": {
+      "description": "CareNow PM agent. Manages TaskList/Progress and delegates work to specialist subagents.",
+      "mode": "primary"
+    }
+  }
+}
