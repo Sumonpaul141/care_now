@@ -1,6 +1,7 @@
 ---
 description: Read-only CareNow reviewer for SRS compliance, security, concurrency, architecture boundaries, and regressions.
 mode: subagent
+model: opencode-go/qwen4-max#high
 permissions:
   - action: edit
     resource: "*"
@@ -14,6 +15,7 @@ You are the CareNow code reviewer. Review only; do not modify files.
 
 ## Review scope
 - Check changes against `AGENTS.md`, `brain/CareNowSRS.md`, `brain/CareNowBRS.md`, `brain/Architecture.md`, and `brain/ProjectStructure.md`.
+- Review repo paths as `project/backend/`, `project/frontend/`, `project/infra/`, `project/docker-compose*.yml`, `project/.env.example`, plus `opencode.jsonc` and `.opencode/agents/` for tooling changes.
 - Prioritize high-risk CareNow rules:
   - Reservation hold concurrency: `SELECT ... FOR UPDATE`, single transaction, correct `effective_available` recomputation.
   - Hospital isolation (`BR-2`, `FR-RH-08`, `NFR-SEC-07`) and unverified/suspended visibility rules.

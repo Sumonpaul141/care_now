@@ -15,6 +15,7 @@
 | System Architecture (`Architecture.md`) | Draft v0.1 Complete | Stack confirmed: Next.js, NestJS + BullMQ Worker, PostgreSQL + PostGIS (Prisma + raw SQL), Redis, SSE, Nginx, Docker Compose |
 | Project Structure (`ProjectStructure.md`) | Draft v0.1 Complete | Defined `project/backend/` (`Controller -> Service -> Repository`, DTOs, DB Models, Mappers), `project/frontend/` (App Router, `[locale]`, TanStack Query, global response/error handling), unified JSON envelope; all code/infra under `project/` |
 | Agent Instructions (`AGENTS.md`) | Active | Root instruction manual defining read/write rules for `brain/` files |
+| OpenCode Agent Setup (`opencode.jsonc`, `.opencode/agents/`) | Active | Default primary agent `pm`; specialist subagents `backend_dev`, `frontend_dev`, `dev_ops`, `reviewer`; OpenCode Go models assigned by role |
 | Backend Codebase (`project/backend/`) | Not Started | Pending Phase 0 scaffolding (`TASK-001`..`TASK-006`) |
 | Frontend Codebase (`project/frontend/`) | Not Started | Pending Phase 0 scaffolding (`TASK-007`..`TASK-010`) |
 | Infrastructure (`project/infra/`, Docker Compose) | Not Started | Pending Phase 0 scaffolding (`TASK-001`, `TASK-002`) |
@@ -53,6 +54,7 @@
 
 | Date | Summary | Updated By |
 |---|---|---|
+| 2026-12-02 | Configured OpenCode Go models for `pm`, `build`, `plan`, `explore`, `general`, `backend_dev`, `frontend_dev`, `dev_ops`, and `reviewer`; synced subagent prompts to `project/` paths and added `TASK-031`. | Agent |
 | 2026-12-02 | Updated `brain/ProjectStructure.md` to place all application code/infra inside `project/` (`project/backend/`, `project/frontend/`, `project/infra/`, Docker Compose, env). Synced path references in `AGENTS.md`, `brain/Progress.md`, and `brain/TaskList.md`. | Agent |
 | 2026-12-02 | Created `brain/ProjectStructure.md` defining repository layout, NestJS `Controller -> Service -> Repository` + DTO/Model/Mapper conventions, Next.js frontend structure, and unified API response/error contract. | Agent |
 | 2026-12-02 | Created `brain/Progress.md`, `brain/TaskList.md`, and root `AGENT.md` for ongoing project tracking and agent guidance. | Agent |

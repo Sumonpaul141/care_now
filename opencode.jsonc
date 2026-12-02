@@ -4,11 +4,22 @@
   "agents": {
     "build": {
       "description": "Default CareNow implementation agent. Follows brain docs, AGENTS.md guardrails, and the project task workflow.",
-      "mode": "primary"
+      "mode": "primary",
+      "model": "opencode-go/kimi-k3.1-pro#high"
     },
     "pm": {
       "description": "CareNow PM agent. Manages TaskList/Progress and delegates work to specialist subagents.",
-      "mode": "primary"
+      "mode": "primary",
+      "model": "opencode-go/claude-haiku-5-5#medium"
+    },
+    "plan": {
+      "model": "opencode-go/claude-haiku-5-5#medium"
+    },
+    "explore": {
+      "model": "opencode-go/hy4-flash"
+    },
+    "general": {
+      "model": "opencode-go/qwen3.7-plus#high"
     }
   }
 }

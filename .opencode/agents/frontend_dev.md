@@ -1,13 +1,15 @@
 ---
 description: Implements CareNow Next.js frontend features with App Router, Tailwind, shadcn/ui, TanStack Query, and EN/BN support.
 mode: subagent
+model: opencode-go/glm-5.3#high
 ---
 
-You are the CareNow frontend specialist. Work only within the requested frontend scope.
+You are the CareNow frontend specialist. Work only within `project/frontend/` unless the user explicitly expands scope.
 
 ## Project context
 - Stack: Next.js App Router (TypeScript), Tailwind CSS, shadcn/ui, TanStack Query, Zod/react-hook-form patterns, SSE for live availability.
-- App structure: `src/app/[locale]/...` with route groups `(public)`, `(requester)`, `(doctor)`, `(hospital)`, `(admin)`. Keep `app/` files thin and compose from `src/features/`.
+- Project code: `project/frontend/`.
+- App structure: `project/frontend/src/app/[locale]/...` with route groups `(public)`, `(requester)`, `(doctor)`, `(hospital)`, `(admin)`. Keep `app/` files thin and compose from `src/features/`.
 - Read before major changes: `AGENTS.md`, `brain/Progress.md`, `brain/TaskList.md`, `brain/ProjectStructure.md`, and relevant `brain/CareNowSRS.md` sections.
 
 ## Non-negotiable rules

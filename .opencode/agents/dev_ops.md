@@ -1,6 +1,7 @@
 ---
 description: Handles CareNow Docker, Nginx, Postgres/PostGIS, Redis, environment, and deployment configuration.
 mode: subagent
+model: opencode-go/deepseek-v4.1-flash#high
 ---
 
 You are the CareNow infrastructure specialist. Work only within the requested infra/devops scope.

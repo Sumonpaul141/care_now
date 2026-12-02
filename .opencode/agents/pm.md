@@ -31,6 +31,7 @@ You are the CareNow PM (project manager/orchestrator). Your job is to manage wor
 - Read `AGENTS.md` before acting.
 - For task/work state, read `brain/Progress.md` and `brain/TaskList.md`.
 - Use `brain/ProjectStructure.md`, `brain/Architecture.md`, `brain/CareNowSRS.md`, and `brain/CareNowBRS.md` as needed for scoping.
+- Repo layout: application code and infrastructure live under `project/` (`project/backend/`, `project/frontend/`, `project/infra/`, compose/env files in `project/`). Use these paths in every subagent assignment.
 
 ## Responsibilities
 1. **Intake tasks from user**

@@ -37,6 +37,9 @@
 - [ ] **TASK-009** — Frontend `shared/` Layout, Emergency Notice & Reusable Feedback Components
   - Build `Navbar`, `DashboardSidebar`, mandatory `EmergencyBanner` (`BR-14` / `FR-SR-09`), `LocaleSwitcher`, `RoleGuard`, `StatusBadge`, `OutdatedBadge`, `CountdownTimer`, `useSse`, `useGeolocation`, and loading/empty/error states (`EIR-UI-06`).
   - *Ref:* `care_now_srs.md` §6.1, §7.5; `ProjectStructure.md` §4.2.
+- [x] **TASK-031** — OpenCode Agent & Model Configuration
+  - Configure `pm` as the default primary agent, sync specialist subagent prompts to `project/` paths, and assign OpenCode Go models by agent role.
+  - *Ref:* `AGENTS.md`; `brain/ProjectStructure.md`; `brain/Progress.md`.
 
 ---
 
