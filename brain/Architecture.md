@@ -18,16 +18,11 @@ Phase 1 keeps the runtime minimal: two apps and one database. Everything not nee
 | API | REST under `/api/v1` with a unified JSON envelope |
 | Availability updates | Client polling from TanStack Query (`refetchInterval`) |
 | Auth | JWT access + refresh tokens |
-| Languages | `en` / `bn` via a `[locale]` route segment |
-| Code layout | `application/frontend/`, `application/backend/` |
 | Local development | Locally installed PostgreSQL, `npm` |
-| Diagrams | Mermaid in markdown |
 
 ---
 
 ## 2. System Context
-
-Four user groups. External messaging and mapping providers are not integrated yet.
 
 ```mermaid
 flowchart LR
@@ -47,8 +42,6 @@ flowchart LR
 
 ## 3. Components
 
-One Next.js app, one NestJS API, one PostgreSQL database. The API is a modular monolith: each domain is a feature module inside one process.
-
 ```mermaid
 flowchart TB
     users["Browsers: public users, doctors, hospital staff, admins"]
@@ -62,13 +55,6 @@ flowchart TB
     api --> db
     api --> files
 ```
-
-| Component | Responsibility |
-|---|---|
-| Next.js web | Pages for search, reservation, hospital and admin screens |
-| NestJS API | REST API with modules: auth, doctor, hospital, care-unit, search, reservation, notification, admin |
-| PostgreSQL | System of record |
-| Local file storage | Hospital and doctor verification documents |
 
 ---
 
@@ -111,27 +97,26 @@ sequenceDiagram
     end
 ```
 
-Until a scheduler exists, expired holds are filtered out of availability queries by `hold_expires_at` instead of being written to `EXPIRED` in the background. The row is marked when a staff action or a new reservation touches it.
+Until the `FR-RS-10` scheduler exists (§7), expired holds are excluded from `active_holds` by `hold_expires_at` rather than being written to `EXPIRED` in the background.
 
 ---
 
 ## 5. Data and Concurrency
 
-- **Schema:** Prisma schema is derived from SRS §8 (`DR-01`..`DR-08`).
-- **Access:** only repositories touch Prisma. Services open transactions through `TransactionService`.
+- **Schema:** Prisma schema derived from SRS §8 (`DR-01`..`DR-08`).
 - **Last bed:** `SELECT ... FOR UPDATE` on the care unit row, then recompute `effective_available = max(available_beds - active_holds, 0)` inside the same transaction.
-- **Money and time:** integer minor units where relevant; timestamps stored in UTC, shown in `Asia/Dhaka`.
-- **Search:** plain SQL filtering and ordering. Distance search waits for PostGIS.
+- **Time:** timestamps stored in UTC, displayed in `Asia/Dhaka`.
 
 ---
 
-## 6. Security
+## 6. Security and Operations
 
 - TLS required in any deployed environment.
 - Passwords and OTPs stored only as hashes.
-- JWT access token short-lived, refresh token rotated and revocable.
-- Guards enforce deny-by-default, role checks, and hospital tenant isolation.
-- Rate limiting and CAPTCHA are added before public launch, not in the Phase 1 scaffold.
+- JWT access token short-lived; refresh token rotated and revocable.
+- CAPTCHA on OTP and reservation endpoints.
+- Structured request logs from the NestJS logger; uptime checks arrive with deployment.
+- Rate limiting is added with the deployment edge (§7).
 
 ---
 
@@ -142,15 +127,16 @@ Deliberately out of Phase 1. Do not add these without a task and an explicit dec
 | Item | Revisit when |
 |---|---|
 | Docker / Docker Compose | A deploy target exists |
-| Nginx / reverse proxy | A deploy target exists |
+| Nginx / reverse proxy and rate limiting | A deploy target exists |
 | Redis | Caching or queues become necessary |
-| BullMQ worker, scheduled jobs | Hold expiry, reminders, escalations must run without a request |
+| BullMQ worker, scheduled jobs (incl. `FR-RS-10` hold expiry) | Expiry, reminders, or escalations must run without a request |
 | SSE / WebSocket | Polling is no longer good enough |
 | PostGIS | Distance and map search are built |
 | Automated tests (unit, integration, e2e) | The first feature is stable; no test files or test config until then |
 | SMS, email, mapping providers | Notification work starts (SRS open issue 8) |
 | S3-compatible storage | Local disk is insufficient |
+| Staging and production environments | Before release |
 | Hosting provider, VM layout | Before staging exists |
 | Backup and scaling approach | Before production exists |
-| Sizing and uptime targets | NFR-SCL-01, NFR-REL-01 still unconfirmed |
-| Legal review of health data rules | SRS open issues 7, 10, 11 |
+
+Requirements-level open questions stay in the SRS: legal review, sizing, and uptime targets (open issues 7, 10, 11), dispute resolution (open issue 10).
