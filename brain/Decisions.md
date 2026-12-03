@@ -4,4 +4,15 @@ One row per decision. `Settled` means final — do not re-propose. `Open` needs 
 
 | ID | Status | Decision | Notes |
 |---|---|---|---|
-| — | — | — | — |
+| D-001 | Settled | Single repo: `brain/` and `docs/` at root, all code in `application/backend` and `application/frontend` | No shared package, no `infra/` |
+| D-002 | Settled | Phase 1 stack: Next.js + NestJS + PostgreSQL via Prisma, `npm`, locally installed database | Architecture §1 |
+| D-003 | Settled | REST under `/api/v1` with the unified envelope and machine-readable `ErrorCode`s | ProjectStructure §3 |
+| D-004 | Settled | Availability updates by client polling (`refetchInterval`); WebSocket later behind one hook | ProjectStructure §4.1 |
+| D-005 | Settled | Phase 1 excludes Docker, Nginx, Redis, BullMQ/worker, SSE, PostGIS, and automated tests | Architecture §7 |
+| D-006 | Settled | Expired holds are filtered by `hold_expires_at` until the `FR-RS-10` scheduler exists | Architecture §4 |
+| D-007 | Settled | No online payment or deposit; booking is paid at the hospital | SRS open issue 1 |
+| D-008 | Settled | Public sees bed counts and status levels | SRS open issue 6 |
+| D-009 | Open | Whether hospitals may disable queuing, and automatic promotion of the top queued request | SRS open issue 3 |
+| D-010 | Open | Backup approach against RPO 15 min / RTO 1 h | NFR-REL-02 |
+| D-011 | Open | Hosting provider, VM layout, scaling, and SMS/email/mapping/object-storage providers | SRS open issue 8 |
+| D-012 | Open | Legal review of health data rules, dispute resolution, final sizing and uptime target | SRS open issues 7, 10, 11 |
