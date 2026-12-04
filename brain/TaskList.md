@@ -8,10 +8,11 @@ Format: `- [ ] TASK-000 | Title | refs | area`
 
 ## Next
 
-- [ ] TASK-006 | Frontend auth module — session provider, token refresh, route guard, register/OTP/login/password-reset screens, profile | SRS `FR-AUTH-*` | frontend
+- [ ] TASK-007 | Frontend auth module — session provider, token refresh, route guard, register/OTP/login/password-reset screens, profile | SRS `FR-AUTH-*` | frontend
 
 ## Done
 
+- [x] TASK-006 | Hospital and care-unit modules — onboarding/review, profile-review flag, staff + OTP, units, facility catalog, availability logs/locks | SRS `FR-HOS-*`, `FR-CU-*` | backend
 - [x] TASK-005 | Auth module — register, OTP, login, refresh rotation, profile | SRS `FR-AUTH-*` | backend
 - [x] TASK-004 | Unified response envelope — `ResponseTransformInterceptor`, `GlobalExceptionFilter`, `ErrorCode` enum | ProjectStructure §3 | backend
 - [x] TASK-003 | Prisma schema from SRS §8 (`DR-01`..`DR-08`) and first migration | SRS §8 | backend
@@ -20,6 +21,6 @@ Format: `- [ ] TASK-000 | Title | refs | area`
 
 ## Backlog
 
-- [ ] TASK-007 | Hospital and care-unit modules | SRS `FR-RH-*`, `FR-CU-*` | backend
 - [ ] TASK-008 | Public search with filters and pagination | SRS `FR-SR-*` | backend
 - [ ] TASK-009 | Reservation hold with `SELECT ... FOR UPDATE` and inbox transitions | SRS `FR-RS-*`, `FR-RH-*` | backend
+- [ ] TASK-010 | Frontend hospital admin — onboarding, profile, staff, care units, facilities, availability | SRS `FR-HOS-*`, `FR-CU-*` | frontend

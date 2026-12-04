@@ -202,27 +202,29 @@ model DoctorProfile {
 // ---------------------------------------------------------------------------
 
 model Hospital {
-  id                 String         @id @default(uuid()) @db.Uuid
-  name               String         @db.VarChar(160)
-  type               HospitalType
-  registrationNumber String         @unique @map("registration_number") @db.VarChar(80)
-  address            String         @db.Text
-  city               String         @db.VarChar(80)
-  district           String         @db.VarChar(80)
-  division           String         @db.VarChar(80)
-  latitude           Decimal?       @db.Decimal(9, 6)
-  longitude          Decimal?       @db.Decimal(9, 6)
-  phone              String         @db.VarChar(20)
-  emergencyPhone     String         @map("emergency_phone") @db.VarChar(20)
-  email              String?        @db.VarChar(160)
-  status             HospitalStatus @default(PENDING)
-  allowQueuing       Boolean        @default(true) @map("allow_queuing")
-  rejectionReason    String?        @map("rejection_reason") @db.Text
-  isActive           Boolean        @default(true) @map("is_active")
-  reviewedById       String?        @map("reviewed_by_id") @db.Uuid
-  reviewedAt         DateTime?      @map("reviewed_at") @db.Timestamptz(3)
-  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                    String         @id @default(uuid()) @db.Uuid
+  name                  String         @db.VarChar(160)
+  type                  HospitalType
+  registrationNumber    String         @unique @map("registration_number") @db.VarChar(80)
+  address               String         @db.Text
+  city                  String         @db.VarChar(80)
+  district              String         @db.VarChar(80)
+  division              String         @db.VarChar(80)
+  latitude              Decimal?       @db.Decimal(9, 6)
+  longitude             Decimal?       @db.Decimal(9, 6)
+  phone                 String         @db.VarChar(20)
+  emergencyPhone        String         @map("emergency_phone") @db.VarChar(20)
+  email                 String?        @db.VarChar(160)
+  supportingDocuments   Json?          @map("supporting_documents")
+  status                HospitalStatus @default(PENDING)
+  allowQueuing          Boolean        @default(true) @map("allow_queuing")
+  rejectionReason       String?        @map("rejection_reason") @db.Text
+  profileReviewRequired Boolean        @default(false) @map("profile_review_required")
+  isActive              Boolean        @default(true) @map("is_active")
+  reviewedById          String?        @map("reviewed_by_id") @db.Uuid
+  reviewedAt            DateTime?      @map("reviewed_at") @db.Timestamptz(3)
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   reviewedBy User?           @relation("HospitalReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
   staff      HospitalStaff[]

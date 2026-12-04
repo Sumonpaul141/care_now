@@ -5,7 +5,7 @@
 ## Current Focus
 
 - In progress: —
-- Next: `TASK-006` (frontend auth module)
+- Next: `TASK-007` (frontend auth module)
 
 ## Log
 
@@ -13,6 +13,7 @@ Latest 10 entries. Move older rows to `brain/archive/progress-YYYY-MM.md`.
 
 | Date | Change |
 |---|---|
+| 2026-12-04 | `TASK-006` done: hospital onboarding + admin verify/reject/suspend, profile edits flagged for review, staff create/deactivate/reactivate with OTP activation and last-admin guard, care units with facility catalog (8 seeded), availability changes logged old/new under `SELECT ... FOR UPDATE`, effective counts subtract unexpired HELD/CONFIRMED holds, deactivation blocked by active holds, stale flag and 20% LIMITED threshold from `system_config`. 73 end-to-end checks pass. |
 | 2026-12-04 | `TASK-005` done: auth module — register + OTP (6 digits, 5 min, 5 attempts, 3 sends/15 min), password and OTP login, rotating refresh tokens, logout, password reset, profile and contact-change re-verification. Global JWT/RBAC guards deny by default; dev OTPs return `devCode`. 28 end-to-end checks pass. |
 | 2026-12-04 | `TASK-004` done: unified envelope live — success/error shapes, `ErrorCode`, request-id echo, Prisma error mapping, per-field validation details. Frontend `HealthCheck` shows "API connected" in en/bn against `/api/v1/health`. |
 | 2026-12-04 | `TASK-003` done: 16-model Prisma schema + init migration + seed. Raw SQL adds CHECK constraints, one-active-reservation partial index, append-only audit-log trigger. |

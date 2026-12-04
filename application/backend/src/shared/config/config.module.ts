@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './env.validation';
+import { SystemConfigService } from './system-config.service';
 
 @Module({
   imports: [
@@ -11,5 +12,7 @@ import { validateEnv } from './env.validation';
       validate: validateEnv,
     }),
   ],
+  providers: [SystemConfigService],
+  exports: [SystemConfigService],
 })
 export class AppConfigModule {}

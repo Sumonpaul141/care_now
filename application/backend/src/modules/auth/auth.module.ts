@@ -17,6 +17,6 @@ import { OtpService } from './services/otp.service';
     OtpRepository,
     RefreshTokenRepository,
   ],
-  exports: [AuthService],
+  exports: [AuthService, OtpService],
 })
 export class AuthModule {}

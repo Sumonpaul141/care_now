@@ -1,6 +1,65 @@
-import { PrismaClient } from '@prisma/client';
+import { CareUnitType, PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
+
+const ALL_UNIT_TYPES = [
+  CareUnitType.ICU,
+  CareUnitType.CCU,
+  CareUnitType.NICU,
+  CareUnitType.PICU,
+];
+
+/** Baseline catalog; platform admins can add or edit entries (FR-CU-05). */
+const facilities = [
+  {
+    code: 'VENTILATOR',
+    name: 'Mechanical ventilator',
+    category: 'Life support',
+    applicableUnitTypes: ALL_UNIT_TYPES,
+  },
+  {
+    code: 'CENTRAL_OXYGEN',
+    name: 'Central oxygen supply',
+    category: 'Life support',
+    applicableUnitTypes: ALL_UNIT_TYPES,
+  },
+  {
+    code: 'CARDIAC_MONITOR',
+    name: 'Cardiac monitor',
+    category: 'Monitoring',
+    applicableUnitTypes: ALL_UNIT_TYPES,
+  },
+  {
+    code: 'INFUSION_PUMP',
+    name: 'Infusion pump',
+    category: 'Support',
+    applicableUnitTypes: ALL_UNIT_TYPES,
+  },
+  {
+    code: 'DEFIBRILLATOR',
+    name: 'Defibrillator',
+    category: 'Emergency',
+    applicableUnitTypes: ALL_UNIT_TYPES,
+  },
+  {
+    code: 'DIALYSIS_MACHINE',
+    name: 'Dialysis machine',
+    category: 'Life support',
+    applicableUnitTypes: [CareUnitType.ICU, CareUnitType.CCU, CareUnitType.PICU],
+  },
+  {
+    code: 'ISOLATION_ROOM',
+    name: 'Isolation room',
+    category: 'Infrastructure',
+    applicableUnitTypes: ALL_UNIT_TYPES,
+  },
+  {
+    code: 'NEBULIZER',
+    name: 'Nebulizer',
+    category: 'Support',
+    applicableUnitTypes: ALL_UNIT_TYPES,
+  },
+];
 
 /** Defaults from SRS section 5.4. Admin can change them later (FR-AD-06). */
 const systemConfigs = [
@@ -33,7 +92,20 @@ async function main(): Promise<void> {
       create: config,
     });
   }
-  console.log(`Seeded ${systemConfigs.length} system config entries.`);
+  for (const facility of facilities) {
+    await prisma.facility.upsert({
+      where: { code: facility.code },
+      update: {
+        name: facility.name,
+        category: facility.category,
+        applicableUnitTypes: facility.applicableUnitTypes,
+      },
+      create: facility,
+    });
+  }
+  console.log(
+    `Seeded ${systemConfigs.length} system config entries and ${facilities.length} facilities.`,
+  );
 }
 
 main()
