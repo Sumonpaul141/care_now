@@ -21,6 +21,7 @@ Format: `- [ ] TASK-000 | Title | refs | area`
 
 ## Backlog
 
-- [ ] TASK-008 | Public search with filters and pagination | SRS `FR-SR-*` | backend
+- [x] TASK-008 | Public search with filters and pagination | SRS `FR-SR-*` | backend
 - [ ] TASK-009 | Reservation hold with `SELECT ... FOR UPDATE` and inbox transitions | SRS `FR-RS-*`, `FR-RH-*` | backend
 - [ ] TASK-010 | Frontend hospital admin — onboarding, profile, staff, care units, facilities, availability | SRS `FR-HOS-*`, `FR-CU-*` | frontend
+- [ ] TASK-011 | Care-unit update DTO should expose `status` (only CLOSED is settable); currently unreachable via API though `CareUnitService.update` supports it | backend

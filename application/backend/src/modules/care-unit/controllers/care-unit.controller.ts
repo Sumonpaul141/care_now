@@ -31,16 +31,6 @@ import {
 export class CareUnitController {
   constructor(private readonly careUnits: CareUnitService) {}
 
-  @Get(':id')
-  @Roles(UserRole.HOSPITAL_ADMIN, UserRole.HOSPITAL_STAFF)
-  @ResponseMessage('Care unit retrieved.')
-  get(
-    @Param('id', ParseUUIDPipe) id: string,
-    @CurrentUser() user: AuthUser,
-  ): Promise<CareUnitResponseDto> {
-    return this.careUnits.get(id, user);
-  }
-
   @Patch(':id')
   @Roles(UserRole.HOSPITAL_ADMIN)
   @ResponseMessage('Care unit updated.')

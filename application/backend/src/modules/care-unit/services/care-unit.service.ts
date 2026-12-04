@@ -7,6 +7,10 @@ import { AppException } from '../../../common/exceptions/app.exception';
 import type { AuthUser } from '../../../common/types/auth-user.type';
 import { SystemConfigService } from '../../../shared/config/system-config.service';
 import { TransactionService } from '../../../shared/database/transaction.service';
+import {
+  isAvailabilityStale,
+  suggestAvailabilityStatus,
+} from '../../../shared/utils/availability.util';
 import { HospitalAccessService } from '../../hospital/services/hospital-access.service';
 import {
   AVAILABILITY_LIMITED_THRESHOLD_KEY,
@@ -76,7 +80,7 @@ export class CareUnitService {
       AVAILABILITY_LIMITED_THRESHOLD_KEY,
       DEFAULT_LIMITED_THRESHOLD_PERCENT,
     );
-    const status = this.suggestStatus(dto.availableBeds, dto.totalBeds, threshold);
+    const status = suggestAvailabilityStatus(dto.availableBeds, dto.totalBeds, threshold);
 
     const created = await this.transaction.run(async (tx) => {
       const unit = await this.careUnits.create(
@@ -106,9 +110,16 @@ export class CareUnitService {
     return this.presentMany(units);
   }
 
-  async get(id: string, user: AuthUser): Promise<CareUnitResponseDto> {
+  async getForHospital(
+    hospitalId: string,
+    id: string,
+    user: AuthUser,
+  ): Promise<CareUnitResponseDto> {
+    await this.access.requireStaffAccess(user.id, hospitalId);
     const unit = await this.requireUnit(id);
-    await this.access.requireStaffAccess(user.id, unit.hospitalId);
+    if (unit.hospitalId !== hospitalId) {
+      throw this.notFound('Care unit not found.');
+    }
     return (await this.presentMany([unit]))[0];
   }
 
@@ -175,7 +186,7 @@ export class CareUnitService {
         totalBeds !== current.totalBeds || availableBeds !== current.availableBeds;
       const status =
         availabilityChanged && current.status !== AvailabilityStatus.CLOSED
-          ? this.suggestStatus(availableBeds, totalBeds, threshold)
+          ? suggestAvailabilityStatus(availableBeds, totalBeds, threshold)
           : current.status;
       const statusChanged = status !== current.status;
       const now = new Date();
@@ -315,7 +326,7 @@ export class CareUnitService {
       const status =
         dto.status === AvailabilityStatus.CLOSED
           ? AvailabilityStatus.CLOSED
-          : this.suggestStatus(availableBeds, current.totalBeds, threshold);
+          : suggestAvailabilityStatus(availableBeds, current.totalBeds, threshold);
 
       const unit = await this.careUnits.update(
         current.id,
@@ -388,19 +399,18 @@ export class CareUnitService {
       byUnit.set(item.careUnitId, list);
     }
 
-    const staleMs = staleHours * 60 * 60 * 1000;
-    const now = Date.now();
+    const now = new Date();
     return units.map((unit) => {
       const activeHolds = holds.get(unit.id) ?? 0;
       return toCareUnitResponseDto(unit, byUnit.get(unit.id) ?? [], {
         activeHolds,
         effectiveAvailableBeds: Math.max(unit.availableBeds - activeHolds, 0),
-        suggestedStatus: this.suggestStatus(
+        suggestedStatus: suggestAvailabilityStatus(
           unit.availableBeds,
           unit.totalBeds,
           threshold,
         ),
-        isStale: now - unit.lastAvailabilityUpdateAt.getTime() > staleMs,
+        isStale: isAvailabilityStale(unit.lastAvailabilityUpdateAt, now, staleHours),
       });
     });
   }
@@ -432,18 +442,6 @@ export class CareUnitService {
       facilityId: item.facilityId,
       quantity: item.quantity ?? null,
     }));
-  }
-
-  private suggestStatus(
-    availableBeds: number,
-    totalBeds: number,
-    thresholdPercent: number,
-  ): AvailabilityStatus {
-    if (availableBeds <= 0) return AvailabilityStatus.FULL;
-    const threshold = Math.min(Math.max(thresholdPercent, 0), 100);
-    return (availableBeds / totalBeds) * 100 <= threshold
-      ? AvailabilityStatus.LIMITED
-      : AvailabilityStatus.AVAILABLE;
   }
 
   private async requireUnit(id: string): Promise<CareUnitModel> {

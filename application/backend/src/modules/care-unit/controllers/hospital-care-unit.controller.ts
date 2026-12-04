@@ -42,4 +42,15 @@ export class HospitalCareUnitController {
   ): Promise<CareUnitResponseDto[]> {
     return this.careUnits.list(hospitalId, user);
   }
+
+  @Get(':id')
+  @Roles(UserRole.HOSPITAL_ADMIN, UserRole.HOSPITAL_STAFF)
+  @ResponseMessage('Care unit retrieved.')
+  get(
+    @Param('hospitalId', ParseUUIDPipe) hospitalId: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ): Promise<CareUnitResponseDto> {
+    return this.careUnits.getForHospital(hospitalId, id, user);
+  }
 }
