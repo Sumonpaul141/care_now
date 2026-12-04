@@ -5,7 +5,7 @@
 ## Current Focus
 
 - In progress: —
-- Next: `TASK-001` (backend scaffold), then `TASK-002` (frontend scaffold)
+- Next: `TASK-006` (hospital and care-unit modules)
 
 ## Log
 
@@ -13,4 +13,9 @@ Latest 10 entries. Move older rows to `brain/archive/progress-YYYY-MM.md`.
 
 | Date | Change |
 |---|---|
+| 2026-12-04 | `TASK-005` done: auth module — register + OTP (6 digits, 5 min, 5 attempts, 3 sends/15 min), password and OTP login, rotating refresh tokens, logout, password reset, profile and contact-change re-verification. Global JWT/RBAC guards deny by default; dev OTPs return `devCode`. 28 end-to-end checks pass. |
+| 2026-12-04 | `TASK-004` done: unified envelope live — success/error shapes, `ErrorCode`, request-id echo, Prisma error mapping, per-field validation details. Frontend `HealthCheck` shows "API connected" in en/bn against `/api/v1/health`. |
+| 2026-12-04 | `TASK-003` done: 16-model Prisma schema + init migration + seed. Raw SQL adds CHECK constraints, one-active-reservation partial index, append-only audit-log trigger. |
+| 2026-12-04 | `TASK-002` done: Next.js 16 frontend scaffolded in `application/frontend` — `[locale]` en/bn with `proxy.ts` redirect, Tailwind v4 + shadcn tokens, typed `api-client` with 401 refresh hook, TanStack Query global error toasts, locale switcher. |
+| 2026-12-04 | `TASK-001` done: NestJS backend scaffolded in `application/backend` — global `/api/v1` prefix, env validation, Prisma (lazy connect), `TransactionService`, request logging, health route. |
 | 2026-12-04 | Restructured brain for Phase 1: `application/` layout, minimal stack (no Docker, Redis, queues, worker, SSE, PostGIS), tests deferred. Scaffold tasks seeded. |

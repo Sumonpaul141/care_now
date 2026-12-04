@@ -1,0 +1,23 @@
+{
+  "app": {
+    "name": "Care Now",
+    "tagline": "Find critical care beds in real time"
+  },
+  "nav": {
+    "search": "Find a bed",
+    "login": "Log in"
+  },
+  "home": {
+    "heading": "Critical care beds, without the phone calls",
+    "description": "Search ICU, CCU, NICU and PICU availability across hospitals, then reserve a bed in minutes.",
+    "cta": "Search beds"
+  },
+  "status": {
+    "checking": "Checking API…",
+    "online": "API connected",
+    "offline": "API unreachable"
+  },
+  "footer": {
+    "emergency": "For emergencies, call 999. This site does not provide medical advice."
+  }
+}

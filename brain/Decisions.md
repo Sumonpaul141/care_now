@@ -16,3 +16,5 @@ One row per decision. `Settled` means final — do not re-propose. `Open` needs 
 | D-010 | Open | Backup approach against RPO 15 min / RTO 1 h | NFR-REL-02 |
 | D-011 | Open | Hosting provider, VM layout, scaling, and SMS/email/mapping/object-storage providers | SRS open issue 8 |
 | D-012 | Open | Legal review of health data rules, dispute resolution, final sizing and uptime target | SRS open issues 7, 10, 11 |
+| D-013 | Settled | OTP delivery is deferred; outside production the code is logged and returned as `devCode`. Production sends through the notification module later. | Architecture §7 |
+| D-014 | Settled | Login lockout is in-process memory (5 failures / 15 min) until Redis is allowed; OTP send throttling is persisted in PostgreSQL (3 / 15 min per target). | No Redis in Phase 1 |

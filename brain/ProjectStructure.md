@@ -86,6 +86,7 @@ application/backend/
     ├── shared/                          # infrastructure and cross-module services
     │   ├── config/                      # config module, env schema, system-config service
     │   ├── database/                    # prisma.service, transaction.service
+    │   ├── security/                    # token.service, password.service (JWT + bcrypt)
     │   ├── storage/                     # storage port + local disk adapter
     │   └── audit/                       # append-only audit writer
     │
@@ -229,14 +230,14 @@ flowchart TB
 
 ```text
 application/frontend/
-├── middleware.ts                       # locale routing, auth hint checks
 ├── next.config.ts
+├── postcss.config.mjs                  # Tailwind v4 plugin
 ├── components.json                     # shadcn/ui config
 └── src/
+    ├── proxy.ts                        # locale redirect for unprefixed paths (Next 16)
     ├── app/
-    │   ├── layout.tsx
-    │   ├── globals.css
-    │   └── [locale]/
+    │   ├── globals.css                 # Tailwind import + shadcn tokens
+    │   └── [locale]/                   # root layout, since <html lang> needs the locale
     │       ├── layout.tsx              # AppProviders: i18n, query client, auth, toaster
     │       ├── error.tsx
     │       ├── not-found.tsx
