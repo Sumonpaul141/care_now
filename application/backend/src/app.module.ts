@@ -7,6 +7,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CareUnitModule } from './modules/care-unit/care-unit.module';
 import { HospitalModule } from './modules/hospital/hospital.module';
 import { SearchModule } from './modules/search/search.module';
+import { ReservationModule } from './modules/reservation/reservation.module';
 import { AppConfigModule } from './shared/config/config.module';
 import { DatabaseModule } from './shared/database/database.module';
 import { SecurityModule } from './shared/security/security.module';
@@ -20,6 +21,7 @@ import { SecurityModule } from './shared/security/security.module';
     HospitalModule,
     CareUnitModule,
     SearchModule,
+    ReservationModule,
   ],
   controllers: [AppController],
   providers: [

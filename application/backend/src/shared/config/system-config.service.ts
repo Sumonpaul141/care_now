@@ -17,4 +17,14 @@ export class SystemConfigService {
     const value = record?.value;
     return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
   }
+
+  async getJson<T>(key: string, fallback: T): Promise<T> {
+    const record = await this.prisma.systemConfig.findUnique({
+      where: { key },
+      select: { value: true },
+    });
+    const value = record?.value;
+    if (value && typeof value === 'object') return value as T;
+    return fallback;
+  }
 }
