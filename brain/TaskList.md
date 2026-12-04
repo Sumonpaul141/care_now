@@ -8,7 +8,7 @@ Format: `- [ ] TASK-000 | Title | refs | area`
 
 ## Next
 
-- [ ] TASK-006 | Hospital and care-unit modules | SRS `FR-RH-*`, `FR-CU-*` | backend
+- [ ] TASK-006 | Frontend auth module — session provider, token refresh, route guard, register/OTP/login/password-reset screens, profile | SRS `FR-AUTH-*` | frontend
 
 ## Done
 
@@ -20,5 +20,6 @@ Format: `- [ ] TASK-000 | Title | refs | area`
 
 ## Backlog
 
-- [ ] TASK-007 | Public search with filters and pagination | SRS `FR-SR-*` | backend
-- [ ] TASK-008 | Reservation hold with `SELECT ... FOR UPDATE` and inbox transitions | SRS `FR-RS-*`, `FR-RH-*` | backend
+- [ ] TASK-007 | Hospital and care-unit modules | SRS `FR-RH-*`, `FR-CU-*` | backend
+- [ ] TASK-008 | Public search with filters and pagination | SRS `FR-SR-*` | backend
+- [ ] TASK-009 | Reservation hold with `SELECT ... FOR UPDATE` and inbox transitions | SRS `FR-RS-*`, `FR-RH-*` | backend

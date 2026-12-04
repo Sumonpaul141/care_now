@@ -5,7 +5,7 @@
 ## Current Focus
 
 - In progress: —
-- Next: `TASK-006` (hospital and care-unit modules)
+- Next: `TASK-006` (frontend auth module)
 
 ## Log
 

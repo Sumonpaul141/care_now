@@ -4,6 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  // Set in application/backend/.env; see .env.example for the template.
   url      = env("DATABASE_URL")
 }
 
