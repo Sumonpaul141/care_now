@@ -18,7 +18,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <p className="max-w-xl text-lg text-muted-foreground">{dictionary.home.description}</p>
       <div>
         <Button asChild size="lg">
-          <Link href={localeHref(active, routes.search)}>{dictionary.home.cta}</Link>
+          <Link href={localeHref(active, routes.search.root)}>{dictionary.home.cta}</Link>
         </Button>
       </div>
       <HealthCheck />

@@ -46,7 +46,7 @@ function VerifiedBadge({ verified }: { verified: boolean }) {
   );
 }
 
-export function ProfileView() {
+export function ProfileView({ headerSlot }: { headerSlot?: React.ReactNode }) {
   const { locale, dictionary } = useLocale();
   const { user, updateUser, signOut } = useSession();
   const router = useRouter();
@@ -199,6 +199,8 @@ export function ProfileView() {
           {dictionary.profile.logout}
         </Button>
       </div>
+
+      {headerSlot}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

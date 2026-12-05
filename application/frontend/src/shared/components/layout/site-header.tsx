@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { localeHref, routes } from '@/common/constants/routes.constants';
 import { Button } from '@/shared/components/ui/button';
 import { LocaleSwitcher } from '@/shared/components/layout/locale-switcher';
@@ -12,11 +12,22 @@ export function SiteHeader() {
   const { locale, dictionary } = useLocale();
   const { user, status, signOut } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
 
   async function handleSignOut(): Promise<void> {
     await signOut();
     router.push(localeHref(locale, routes.home));
   }
+
+  const isHospitalRole =
+    user?.role === 'HOSPITAL_ADMIN' || user?.role === 'HOSPITAL_STAFF';
+  const hospitalConsoleHref = localeHref(locale, routes.hospital.root);
+  const onHospitalConsole = pathname.startsWith(hospitalConsoleHref);
+  const showHospitalLink =
+    Boolean(user) && (isHospitalRole || user?.role === 'PUBLIC') && !onHospitalConsole;
+  const hospitalHref = isHospitalRole
+    ? hospitalConsoleHref
+    : localeHref(locale, routes.hospital.onboarding);
 
   return (
     <header className="border-b">
@@ -27,7 +38,7 @@ export function SiteHeader() {
 
         <nav className="flex flex-wrap items-center gap-2">
           <Link
-            href={localeHref(locale, routes.search)}
+            href={localeHref(locale, routes.search.root)}
             className="rounded-md px-2 py-1 text-sm text-muted-foreground hover:text-foreground"
           >
             {dictionary.nav.search}
@@ -40,6 +51,16 @@ export function SiteHeader() {
             />
           ) : user ? (
             <>
+              {showHospitalLink ? (
+                <Link
+                  href={hospitalHref}
+                  className="rounded-md px-2 py-1 text-sm text-muted-foreground hover:text-foreground"
+                >
+                  {isHospitalRole
+                    ? dictionary.hospital.console
+                    : dictionary.nav.registerHospital}
+                </Link>
+              ) : null}
               <Link
                 href={localeHref(locale, routes.profile)}
                 className="max-w-40 truncate rounded-md px-2 py-1 text-sm font-medium hover:text-primary"

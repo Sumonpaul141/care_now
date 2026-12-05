@@ -31,4 +31,8 @@ export const endpoints = {
   facility: {
     list: '/facilities',
   },
+  search: {
+    careUnits: '/care-units',
+    byId: (id: string) => `/care-units/${id}`,
+  },
 } as const;

@@ -1,6 +1,10 @@
 export const routes = {
   home: '/',
-  search: '/search',
+  search: {
+    root: '/search',
+    unit: (id: string) => `/search/${id}`,
+  },
+  reserve: (id: string) => `/reserve/${id}`,
   login: '/auth/login',
   register: '/auth/register',
   verify: '/auth/verify',
