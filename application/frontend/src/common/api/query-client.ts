@@ -28,7 +28,17 @@ export function createQueryClient(): QueryClient {
         retry: false,
       },
     },
-    queryCache: new QueryCache({ onError: reportError }),
-    mutationCache: new MutationCache({ onError: reportError }),
+    queryCache: new QueryCache({
+      onError: (error, query) => {
+        if (query.meta?.silentError === true) return;
+        reportError(error);
+      },
+    }),
+    mutationCache: new MutationCache({
+      onError: (error, _variables, _context, mutation) => {
+        if (mutation.meta?.silentError === true) return;
+        reportError(error);
+      },
+    }),
   });
 }

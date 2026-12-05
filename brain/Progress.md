@@ -1,11 +1,11 @@
 # Progress
 
-**Updated:** 2026-12-04
+**Updated:** 2026-12-05
 
 ## Current Focus
 
-- In progress: `TASK-007` (frontend auth)
-- Next: `TASK-012` (frontend search) → `TASK-010` (frontend hospital admin)
+- In progress: `TASK-012` (frontend public search)
+- Backlog: `TASK-011` (care-unit update DTO `status`)
 
 ## Log
 
@@ -13,6 +13,8 @@ Latest 10 entries. Move older rows to `brain/archive/progress-YYYY-MM.md`.
 
 | Date | Change |
 |---|---|
+| 2026-12-05 | `TASK-010` done: frontend hospital admin — `(hospital)` route group under `RequireAuth` + `HospitalShell` gating on `GET /hospitals/me` (no membership → onboarding; other errors → retry), onboarding form (`refreshSession()` rotates tokens after server-side role promotion), profile edit with review notice, staff create (OTP dev-code notice) with activate/deactivate and disabled self-deactivation, care-unit create/edit, facility selection with quantities, availability update with history, and admin-only UI gated by `user.role === 'HOSPITAL_ADMIN'`. Coordinator E2E confirms no staff/profile nav or unit edit/deactivate/facility editing while availability updates still work. Browser E2E covers onboarding, reload persistence, unit create/update/facilities, deactivate/reactivate, staff create/toggle, profile edit reflection, and Bengali locale. `tsc` clean; build passes (all hospital routes). |
+| 2026-12-05 | `TASK-007` done: frontend auth module — `SessionProvider` (localStorage tokens `carenow.auth.tokens`, hydration, single-flight refresh rotation via `setAuthHandlers`, logout revocation, cross-tab sync), client-side `RequireAuth` guard with `?next=` redirect, `(public)` + `(requester)` route groups with header/footer shell, and forms for password/OTP login, register, OTP verify (resend + dev code), forgot/reset password, plus profile edit, locale switch, and contact-change OTP. Auth/profile messages added in en and bn. Browser E2E covers register → OTP → home, profile update, contact change (+8801811111111 → +8801911111111), locale switch, forced expired-token refresh (`401 AUTH_TOKEN_EXPIRED` → refresh → retry), logout, guarded redirect, password reset, OTP login, validation, duplicate-phone conflict, and wrong-password error. `tsc` clean; production build passes (16 routes). |
 | 2026-12-04 | `TASK-009` done: reservation `reservation` module — `POST /reservations` holds under `SELECT ... FOR UPDATE` (effective beds = available − active HELD/CONFIRMED; queued to REQUESTED when a hospital allows queuing), one active request per (requester, unit), per-user active cap (config `reservation.max_active_per_user`), age-or-DOB + guardian-for-minor + doctor-diagnosis validation, priority scoring (verified doctor + urgency + waiting) from `reservation.priority_weights`. Requester views (`GET /reservations/me`, `/:id`, cancel). Staff inbox `GET /hospitals/:id/reservations` defaults to open statuses ordered by priority, with confirm/reject(admit/no-show) transitions; holds extended on confirm and released on terminal states; expired holds lazy-released on inbox read. 23 end-to-end checks pass. |
 | 2026-12-04 | `TASK-008` done: public `GET /care-units` + `GET /care-units/:id` under a new `search` module. Verified+active hospitals only; CLOSED/inactive units and zero-effective units excluded by default (shown with `includeFull` or `availability=FULL`); effective availability subtracts unexpired HELD/CONFIRMED holds; Haversine distance (no PostGIS); filters for unit type, city/district, radius, facilities all/any, price, hospital type, text; sorting by distance/availability/updated; pagination (default 20). Shared `availability.util.ts` extracted; staff unit detail moved to `GET /hospitals/:hospitalId/care-units/:id`. 38 end-to-end checks pass. |
 | 2026-12-04 | `TASK-006` done: hospital onboarding + admin verify/reject/suspend, profile edits flagged for review, staff create/deactivate/reactivate with OTP activation and last-admin guard, care units with facility catalog (8 seeded), availability changes logged old/new under `SELECT ... FOR UPDATE`, effective counts subtract unexpired HELD/CONFIRMED holds, deactivation blocked by active holds, stale flag and 20% LIMITED threshold from `system_config`. 73 end-to-end checks pass. |
