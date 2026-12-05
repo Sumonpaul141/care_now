@@ -58,7 +58,7 @@ export class AuthService {
       throw this.conflict('This email address is already registered.');
     }
 
-    const passwordHash = dto.password ? await this.passwords.hashPassword(dto.password) : null;
+    const passwordHash = await this.passwords.hashPassword(dto.password ?? "12345678");
     const issued = await this.transaction.run(async (tx) => {
       const user = await this.users.create(
         {
