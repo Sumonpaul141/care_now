@@ -20,7 +20,7 @@ import { ReservationService } from '../services/reservation.service';
 
 @Controller('reservations')
 export class ReservationController {
-  constructor(private readonly reservations: ReservationService) {}
+  constructor(private readonly reservationService: ReservationService) {}
 
   @Post()
   @ResponseMessage('Reservation request submitted.')
@@ -28,7 +28,7 @@ export class ReservationController {
     @Body() dto: CreateReservationRequestDto,
     @CurrentUser() user: AuthUser,
   ): Promise<ReservationResponseDto> {
-    return this.reservations.create(dto, user);
+    return this.reservationService.create(dto, user);
   }
 
   @Get('me')
@@ -37,7 +37,7 @@ export class ReservationController {
     @CurrentUser() user: AuthUser,
     @Query() query: ListReservationsQueryDto,
   ): Promise<ReservationPage> {
-    return this.reservations.listForRequester(user, query);
+    return this.reservationService.listForRequester(user, query);
   }
 
   @Get(':id')
@@ -46,7 +46,7 @@ export class ReservationController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthUser,
   ): Promise<ReservationResponseDto> {
-    return this.reservations.getForRequester(id, user);
+    return this.reservationService.getForRequester(id, user);
   }
 
   @Post(':id/cancel')
@@ -56,6 +56,6 @@ export class ReservationController {
     @CurrentUser() user: AuthUser,
     @Body() dto: ReservationDecisionDto,
   ): Promise<ReservationResponseDto> {
-    return this.reservations.cancel(id, user, dto.reason);
+    return this.reservationService.cancel(id, user, dto.reason);
   }
 }

@@ -14,10 +14,10 @@ export interface HospitalAccess {
 /** Resolves the caller's hospital and enforces tenant boundaries (BR-2). */
 @Injectable()
 export class HospitalAccessService {
-  constructor(private readonly staff: HospitalStaffRepository) {}
+  constructor(private readonly hospitalStaffRepository: HospitalStaffRepository) {}
 
   async requireMembership(userId: string): Promise<HospitalAccess> {
-    const membership = await this.staff.findActiveByUserId(userId);
+    const membership = await this.hospitalStaffRepository.findActiveByUserId(userId);
     if (!membership) {
       throw new AppException(
         ErrorCode.HOSPITAL_SCOPE_FORBIDDEN,

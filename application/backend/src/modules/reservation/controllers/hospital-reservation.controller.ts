@@ -20,7 +20,7 @@ import { ReservationService } from '../services/reservation.service';
 
 @Controller('hospitals')
 export class HospitalReservationController {
-  constructor(private readonly reservations: ReservationService) {}
+  constructor(private readonly reservationService: ReservationService) {}
 
   @Get(':hospitalId/reservations')
   @Roles(UserRole.HOSPITAL_ADMIN, UserRole.HOSPITAL_STAFF)
@@ -30,7 +30,7 @@ export class HospitalReservationController {
     @CurrentUser() user: AuthUser,
     @Query() query: ListReservationsQueryDto,
   ): Promise<ReservationPage> {
-    return this.reservations.listForHospital(hospitalId, user, query);
+    return this.reservationService.listForHospital(hospitalId, user, query);
   }
 
   @Post(':hospitalId/reservations/:id/confirm')
@@ -41,7 +41,7 @@ export class HospitalReservationController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthUser,
   ): Promise<ReservationResponseDto> {
-    return this.reservations.confirm(hospitalId, id, user);
+    return this.reservationService.confirm(hospitalId, id, user);
   }
 
   @Post(':hospitalId/reservations/:id/reject')
@@ -53,7 +53,7 @@ export class HospitalReservationController {
     @CurrentUser() user: AuthUser,
     @Body() dto: ReservationDecisionDto,
   ): Promise<ReservationResponseDto> {
-    return this.reservations.reject(hospitalId, id, user, dto.reason ?? '');
+    return this.reservationService.reject(hospitalId, id, user, dto.reason ?? '');
   }
 
   @Post(':hospitalId/reservations/:id/admit')
@@ -64,7 +64,7 @@ export class HospitalReservationController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthUser,
   ): Promise<ReservationResponseDto> {
-    return this.reservations.admit(hospitalId, id, user);
+    return this.reservationService.admit(hospitalId, id, user);
   }
 
   @Post(':hospitalId/reservations/:id/no-show')
@@ -75,6 +75,6 @@ export class HospitalReservationController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthUser,
   ): Promise<ReservationResponseDto> {
-    return this.reservations.noShow(hospitalId, id, user);
+    return this.reservationService.noShow(hospitalId, id, user);
   }
 }

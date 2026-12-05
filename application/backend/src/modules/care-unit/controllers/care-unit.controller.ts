@@ -29,7 +29,7 @@ import {
 
 @Controller('care-units')
 export class CareUnitController {
-  constructor(private readonly careUnits: CareUnitService) {}
+  constructor(private readonly careUnitService: CareUnitService) {}
 
   @Patch(':id')
   @Roles(UserRole.HOSPITAL_ADMIN)
@@ -39,7 +39,7 @@ export class CareUnitController {
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateCareUnitRequestDto,
   ): Promise<CareUnitResponseDto> {
-    return this.careUnits.update(id, user, dto);
+    return this.careUnitService.update(id, user, dto);
   }
 
   @Put(':id/facilities')
@@ -50,7 +50,7 @@ export class CareUnitController {
     @CurrentUser() user: AuthUser,
     @Body() dto: SetCareUnitFacilitiesRequestDto,
   ): Promise<CareUnitResponseDto> {
-    return this.careUnits.setFacilities(id, user, dto);
+    return this.careUnitService.setFacilities(id, user, dto);
   }
 
   @Patch(':id/availability')
@@ -61,7 +61,7 @@ export class CareUnitController {
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateAvailabilityRequestDto,
   ): Promise<AvailabilityUpdateResponseDto> {
-    return this.careUnits.updateAvailability(id, user, dto);
+    return this.careUnitService.updateAvailability(id, user, dto);
   }
 
   @Get(':id/availability-logs')
@@ -72,7 +72,7 @@ export class CareUnitController {
     @CurrentUser() user: AuthUser,
     @Query() query: ListAvailabilityLogsQueryDto,
   ): Promise<AvailabilityLogPage> {
-    return this.careUnits.listAvailabilityLogs(id, user, query);
+    return this.careUnitService.listAvailabilityLogs(id, user, query);
   }
 
   @Post(':id/deactivate')
@@ -83,7 +83,7 @@ export class CareUnitController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthUser,
   ): Promise<CareUnitResponseDto> {
-    return this.careUnits.setActive(id, user, false);
+    return this.careUnitService.setActive(id, user, false);
   }
 
   @Post(':id/reactivate')
@@ -94,6 +94,6 @@ export class CareUnitController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthUser,
   ): Promise<CareUnitResponseDto> {
-    return this.careUnits.setActive(id, user, true);
+    return this.careUnitService.setActive(id, user, true);
   }
 }

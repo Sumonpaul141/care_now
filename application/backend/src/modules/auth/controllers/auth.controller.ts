@@ -34,14 +34,14 @@ import { AuthService, type RequestContext } from '../services/auth.service';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(private readonly authService: AuthService) {}
 
   @Public()
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
   @ResponseMessage('Registration created. Verify the OTP to continue.')
   register(@Body() dto: RegisterRequestDto): Promise<OtpChallengeResponseDto> {
-    return this.auth.register(dto);
+    return this.authService.register(dto);
   }
 
   @Public()
@@ -49,7 +49,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ResponseMessage('Verification code sent.')
   requestOtp(@Body() dto: RequestOtpRequestDto): Promise<OtpChallengeResponseDto> {
-    return this.auth.requestOtp(dto);
+    return this.authService.requestOtp(dto);
   }
 
   @Public()
@@ -65,7 +65,7 @@ export class AuthController {
     tokens?: AuthTokensDto;
     passwordReset?: { resetToken: string; expiresAt: Date };
   }> {
-    return this.auth.verifyOtp(dto, this.context(ip, userAgent));
+    return this.authService.verifyOtp(dto, this.context(ip, userAgent));
   }
 
   @Public()
@@ -77,7 +77,7 @@ export class AuthController {
     @Ip() ip: string,
     @Headers('user-agent') userAgent?: string,
   ): Promise<AuthResponseDto> {
-    return this.auth.loginWithPassword(dto, this.context(ip, userAgent));
+    return this.authService.loginWithPassword(dto, this.context(ip, userAgent));
   }
 
   @Public()
@@ -89,7 +89,7 @@ export class AuthController {
     @Ip() ip: string,
     @Headers('user-agent') userAgent?: string,
   ): Promise<AuthTokensDto> {
-    return this.auth.refresh(dto, this.context(ip, userAgent));
+    return this.authService.refresh(dto, this.context(ip, userAgent));
   }
 
   @Public()
@@ -97,7 +97,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ResponseMessage('Logged out.')
   logout(@Body() dto: LogoutRequestDto): Promise<{ loggedOut: true }> {
-    return this.auth.logout(dto);
+    return this.authService.logout(dto);
   }
 
   @Public()
@@ -105,13 +105,13 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ResponseMessage('Password updated.')
   resetPassword(@Body() dto: ResetPasswordRequestDto): Promise<{ reset: true }> {
-    return this.auth.resetPassword(dto);
+    return this.authService.resetPassword(dto);
   }
 
   @Get('me')
   @ResponseMessage('Profile retrieved.')
   getProfile(@CurrentUser() user: AuthUser): Promise<UserResponseDto> {
-    return this.auth.getProfile(user.id);
+    return this.authService.getProfile(user.id);
   }
 
   @Patch('me')
@@ -120,7 +120,7 @@ export class AuthController {
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateProfileRequestDto,
   ): Promise<UserResponseDto> {
-    return this.auth.updateProfile(user.id, dto);
+    return this.authService.updateProfile(user.id, dto);
   }
 
   @Post('me/contact')
@@ -130,7 +130,7 @@ export class AuthController {
     @CurrentUser() user: AuthUser,
     @Body() dto: RequestContactChangeRequestDto,
   ): Promise<OtpChallengeResponseDto> {
-    return this.auth.requestContactChange(user.id, dto);
+    return this.authService.requestContactChange(user.id, dto);
   }
 
   private context(ip: string, userAgent?: string): RequestContext {

@@ -19,10 +19,10 @@ export interface FacilityPage {
 
 @Injectable()
 export class FacilityService {
-  constructor(private readonly facilities: FacilityRepository) {}
+  constructor(private readonly facilityRepository: FacilityRepository) {}
 
   async list(query: ListFacilitiesQueryDto): Promise<FacilityPage> {
-    const { items, total } = await this.facilities.list(query);
+    const { items, total } = await this.facilityRepository.list(query);
     return {
       items: items.map(toFacilityResponseDto),
       meta: buildPaginationMeta(total, query.page, query.limit),
@@ -30,16 +30,16 @@ export class FacilityService {
   }
 
   async get(id: string): Promise<FacilityResponseDto> {
-    const facility = await this.facilities.findById(id);
+    const facility = await this.facilityRepository.findById(id);
     if (!facility) throw this.notFound('Facility not found.');
     return toFacilityResponseDto(facility);
   }
 
   async create(dto: CreateFacilityRequestDto): Promise<FacilityResponseDto> {
-    if (await this.facilities.findByCode(dto.code)) {
+    if (await this.facilityRepository.findByCode(dto.code)) {
       throw this.conflict('A facility with this code already exists.');
     }
-    const facility = await this.facilities.create({
+    const facility = await this.facilityRepository.create({
       code: dto.code,
       name: dto.name,
       category: dto.category,
@@ -52,19 +52,19 @@ export class FacilityService {
     id: string,
     dto: UpdateFacilityRequestDto,
   ): Promise<FacilityResponseDto> {
-    const current = await this.facilities.findById(id);
+    const current = await this.facilityRepository.findById(id);
     if (!current) throw this.notFound('Facility not found.');
 
     if (
       dto.code &&
       dto.code !== current.code &&
-      (await this.facilities.findByCode(dto.code))
+      (await this.facilityRepository.findByCode(dto.code))
     ) {
       throw this.conflict('A facility with this code already exists.');
     }
 
     if (dto.applicableUnitTypes) {
-      const attachedOutside = await this.facilities.countAttachmentsOutsideTypes(
+      const attachedOutside = await this.facilityRepository.countAttachmentsOutsideTypes(
         id,
         dto.applicableUnitTypes,
       );
@@ -77,7 +77,7 @@ export class FacilityService {
       }
     }
 
-    const updated = await this.facilities.update(id, {
+    const updated = await this.facilityRepository.update(id, {
       ...(dto.code !== undefined ? { code: dto.code } : {}),
       ...(dto.name !== undefined ? { name: dto.name } : {}),
       ...(dto.category !== undefined ? { category: dto.category } : {}),

@@ -24,20 +24,20 @@ import { type FacilityPage, FacilityService } from '../services/facility.service
 
 @Controller('facilities')
 export class FacilityController {
-  constructor(private readonly facilities: FacilityService) {}
+  constructor(private readonly facilityService: FacilityService) {}
 
   @Public()
   @Get()
   @ResponseMessage('Facilities retrieved.')
   list(@Query() query: ListFacilitiesQueryDto): Promise<FacilityPage> {
-    return this.facilities.list(query);
+    return this.facilityService.list(query);
   }
 
   @Public()
   @Get(':id')
   @ResponseMessage('Facility retrieved.')
   get(@Param('id', ParseUUIDPipe) id: string): Promise<FacilityResponseDto> {
-    return this.facilities.get(id);
+    return this.facilityService.get(id);
   }
 
   @Post()
@@ -45,7 +45,7 @@ export class FacilityController {
   @HttpCode(HttpStatus.CREATED)
   @ResponseMessage('Facility created.')
   create(@Body() dto: CreateFacilityRequestDto): Promise<FacilityResponseDto> {
-    return this.facilities.create(dto);
+    return this.facilityService.create(dto);
   }
 
   @Patch(':id')
@@ -55,6 +55,6 @@ export class FacilityController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateFacilityRequestDto,
   ): Promise<FacilityResponseDto> {
-    return this.facilities.update(id, dto);
+    return this.facilityService.update(id, dto);
   }
 }

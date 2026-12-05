@@ -1,14 +1,13 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
-import { type Prisma, type ReservationStatus } from '@prisma/client';
-import { buildPaginationMeta } from '../../../common/dtos/pagination-meta.dto';
-import type { PaginationMetaDto } from '../../../common/dtos/pagination-meta.dto';
-import { ErrorCode } from '../../../common/enums/error-code.enum';
-import { AppException } from '../../../common/exceptions/app.exception';
-import type { AuthUser } from '../../../common/types/auth-user.type';
-import { SystemConfigService } from '../../../shared/config/system-config.service';
-import { PrismaService } from '../../../shared/database/prisma.service';
-import { HospitalAccessService } from '../../hospital/services/hospital-access.service';
-import { computePriority } from '../../../shared/utils/priority.util';
+import { HttpStatus, Injectable } from "@nestjs/common";
+import { type Prisma, type ReservationStatus } from "@prisma/client";
+import { buildPaginationMeta } from "../../../common/dtos/pagination-meta.dto";
+import type { PaginationMetaDto } from "../../../common/dtos/pagination-meta.dto";
+import { ErrorCode } from "../../../common/enums/error-code.enum";
+import { AppException } from "../../../common/exceptions/app.exception";
+import type { AuthUser } from "../../../common/types/auth-user.type";
+import { SystemConfigService } from "../../../shared/config/system-config.service";
+import { HospitalAccessService } from "../../hospital/services/hospital-access.service";
+import { computePriority } from "../../../shared/utils/priority.util";
 import {
   BedUnavailableError,
   DuplicateRequestError,
@@ -17,8 +16,8 @@ import {
   TransitionMismatchError,
   UnitUnavailableError,
   LimitExceededError,
-} from '../repositories/reservation.repository';
-import { TRANSITIONS } from '../models/reservation.model';
+} from "../repositories/reservation.repository";
+import { TRANSITIONS } from "../models/reservation.model";
 import {
   ACTIVE_REQUEST_STATUSES,
   DEFAULT_CONFIRMATION_WINDOW_MINUTES,
@@ -30,13 +29,14 @@ import {
   RESERVATION_MAX_ACTIVE_PER_USER_KEY,
   RESERVATION_PRIORITY_WEIGHTS_KEY,
   type PriorityWeights,
-} from '../reservation.constants';
-import { toReservationModel } from '../mappers/reservation.mapper';
-import { toReservationResponseDto } from '../mappers/reservation.mapper';
-import type { ReservationModel } from '../models/reservation.model';
-import type { CreateReservationRequestDto } from '../dtos/request/create-reservation.request.dto';
-import type { ListReservationsQueryDto } from '../dtos/request/list-reservations.query.dto';
-import type { ReservationResponseDto } from '../dtos/response/reservation.response.dto';
+} from "../reservation.constants";
+import { toReservationModel } from "../mappers/reservation.mapper";
+import { toReservationResponseDto } from "../mappers/reservation.mapper";
+import type { ReservationModel } from "../models/reservation.model";
+import type { CreateReservationRequestDto } from "../dtos/request/create-reservation.request.dto";
+import type { ListReservationsQueryDto } from "../dtos/request/list-reservations.query.dto";
+import type { ReservationResponseDto } from "../dtos/response/reservation.response.dto";
+import { UserRepository } from "src/modules/auth/repositories/user.repository";
 
 export interface ReservationPage {
   items: ReservationResponseDto[];
@@ -46,10 +46,10 @@ export interface ReservationPage {
 @Injectable()
 export class ReservationService {
   constructor(
-    private readonly repo: ReservationRepository,
-    private readonly config: SystemConfigService,
-    private readonly access: HospitalAccessService,
-    private readonly prisma: PrismaService,
+    private readonly reservationRepository: ReservationRepository,
+    private readonly systemConfigService: SystemConfigService,
+    private readonly hospitalAccessService: HospitalAccessService,
+    private readonly userRepository: UserRepository,
   ) {}
 
   async create(
@@ -62,21 +62,26 @@ export class ReservationService {
     if (dto.patient.ageYears === undefined && !dto.patient.dateOfBirth) {
       throw new AppException(
         ErrorCode.VALIDATION_ERROR,
-        'Either age or date of birth is required.',
+        "Either age or date of birth is required.",
         HttpStatus.BAD_REQUEST,
-        [{ field: 'patient.ageYears', constraints: ['Provide age or date of birth.'] }],
+        [
+          {
+            field: "patient.ageYears",
+            constraints: ["Provide age or date of birth."],
+          },
+        ],
       );
     }
     if (age !== null && age < 18) {
       if (!dto.patient.guardianName || !dto.patient.guardianPhone) {
         throw new AppException(
           ErrorCode.VALIDATION_ERROR,
-          'Guardian name and phone are required for patients under 18.',
+          "Guardian name and phone are required for patients under 18.",
           HttpStatus.BAD_REQUEST,
           [
             {
-              field: 'patient.guardianName',
-              constraints: ['Required when the patient is under 18.'],
+              field: "patient.guardianName",
+              constraints: ["Required when the patient is under 18."],
             },
           ],
         );
@@ -86,23 +91,28 @@ export class ReservationService {
     if (isDoctor && !dto.diagnosis) {
       throw new AppException(
         ErrorCode.VALIDATION_ERROR,
-        'A diagnosis is required for a doctor referral.',
+        "A diagnosis is required for a doctor referral.",
         HttpStatus.BAD_REQUEST,
-        [{ field: 'diagnosis', constraints: ['Required for doctor referrals.'] }],
+        [
+          {
+            field: "diagnosis",
+            constraints: ["Required for doctor referrals."],
+          },
+        ],
       );
     }
 
     const isVerifiedDoctor = await this.isVerifiedDoctor(user.id);
     const now = new Date();
-    const holdMinutes = await this.config.getNumber(
+    const holdMinutes = await this.systemConfigService.getNumber(
       RESERVATION_HOLD_MINUTES_KEY,
       DEFAULT_HOLD_MINUTES,
     );
-    const maxActive = await this.config.getNumber(
+    const maxActive = await this.systemConfigService.getNumber(
       RESERVATION_MAX_ACTIVE_PER_USER_KEY,
       DEFAULT_MAX_ACTIVE_PER_USER,
     );
-    const weights = await this.config.getJson<PriorityWeights>(
+    const weights = await this.systemConfigService.getJson<PriorityWeights>(
       RESERVATION_PRIORITY_WEIGHTS_KEY,
       DEFAULT_PRIORITY_WEIGHTS,
     );
@@ -116,7 +126,7 @@ export class ReservationService {
     });
 
     try {
-      const id = await this.repo.create({
+      const id = await this.reservationRepository.create({
         requesterId: user.id,
         isVerifiedDoctor,
         careUnitId: dto.careUnitId,
@@ -136,34 +146,39 @@ export class ReservationService {
           guardianPhone: dto.patient.guardianPhone ?? null,
           conditionNotes: dto.patient.conditionNotes ?? null,
         },
-        status: 'REQUESTED',
+        status: "REQUESTED",
         holdExpiresAt: new Date(now.getTime() + holdMinutes * 60_000),
         priorityScore: priority.score,
-        priorityBreakdown: priority.breakdown as unknown as Prisma.InputJsonValue,
+        priorityBreakdown:
+          priority.breakdown as unknown as Prisma.InputJsonValue,
         now,
         holdMinutes,
         maxActivePerUser: maxActive,
       });
-      return this.present(await this.repo.findById(id), weights, now);
+      return this.present(
+        await this.reservationRepository.findById(id),
+        weights,
+        now,
+      );
     } catch (error) {
       if (error instanceof UnitUnavailableError) {
         throw new AppException(
           ErrorCode.RESERVATION_BED_UNAVAILABLE,
-          'This care unit is not available for reservations.',
+          "This care unit is not available for reservations.",
           HttpStatus.BAD_REQUEST,
         );
       }
       if (error instanceof BedUnavailableError) {
         throw new AppException(
           ErrorCode.RESERVATION_BED_UNAVAILABLE,
-          'No beds are currently available and this hospital does not support queuing.',
+          "No beds are currently available and this hospital does not support queuing.",
           HttpStatus.CONFLICT,
         );
       }
       if (error instanceof DuplicateRequestError) {
         throw new AppException(
           ErrorCode.RESERVATION_DUPLICATE_PATIENT,
-          'You already have an active request for this care unit.',
+          "You already have an active request for this care unit.",
           HttpStatus.CONFLICT,
         );
       }
@@ -182,12 +197,15 @@ export class ReservationService {
     user: AuthUser,
     query: ListReservationsQueryDto,
   ): Promise<ReservationPage> {
-    const { items, total } = await this.repo.findByRequester(user.id, {
-      status: query.status,
-      urgency: query.urgency,
-      page: query.page,
-      limit: query.limit,
-    });
+    const { items, total } = await this.reservationRepository.findByRequester(
+      user.id,
+      {
+        status: query.status,
+        urgency: query.urgency,
+        page: query.page,
+        limit: query.limit,
+      },
+    );
     const weights = await this.priorityWeights();
     const now = new Date();
     return {
@@ -200,11 +218,11 @@ export class ReservationService {
     id: string,
     user: AuthUser,
   ): Promise<ReservationResponseDto> {
-    const record = await this.repo.findById(id);
+    const record = await this.reservationRepository.findById(id);
     if (!record || record.requesterId !== user.id) {
       throw new AppException(
         ErrorCode.COMMON_NOT_FOUND,
-        'Reservation not found.',
+        "Reservation not found.",
         HttpStatus.NOT_FOUND,
       );
     }
@@ -217,19 +235,19 @@ export class ReservationService {
     user: AuthUser,
     reason?: string,
   ): Promise<ReservationResponseDto> {
-    const record = await this.repo.findById(id);
+    const record = await this.reservationRepository.findById(id);
     if (!record || record.requesterId !== user.id) {
       throw new AppException(
         ErrorCode.COMMON_NOT_FOUND,
-        'Reservation not found.',
+        "Reservation not found.",
         HttpStatus.NOT_FOUND,
       );
     }
-    this.assertTransition(record.status, 'CANCELLED');
-    await this.repo.transition(
+    this.assertTransition(record.status, "CANCELLED");
+    await this.reservationRepository.transition(
       id,
       record.status,
-      'CANCELLED',
+      "CANCELLED",
       { holdExpiresAt: null, cancellationReason: reason ?? null },
       user.id,
       reason ?? null,
@@ -242,15 +260,18 @@ export class ReservationService {
     user: AuthUser,
     query: ListReservationsQueryDto,
   ): Promise<ReservationPage> {
-    await this.access.requireStaffAccess(user.id, hospitalId);
-    await this.repo.expireOverdueHolds(new Date());
-    const { items, total } = await this.repo.findByHospital(hospitalId, {
-      status: query.status,
-      urgency: query.urgency,
-      careUnitId: query.careUnitId,
-      page: query.page,
-      limit: query.limit,
-    });
+    await this.hospitalAccessService.requireStaffAccess(user.id, hospitalId);
+    await this.reservationRepository.expireOverdueHolds(new Date());
+    const { items, total } = await this.reservationRepository.findByHospital(
+      hospitalId,
+      {
+        status: query.status,
+        urgency: query.urgency,
+        careUnitId: query.careUnitId,
+        page: query.page,
+        limit: query.limit,
+      },
+    );
     const weights = await this.priorityWeights();
     const now = new Date();
     return {
@@ -264,18 +285,18 @@ export class ReservationService {
     id: string,
     user: AuthUser,
   ): Promise<ReservationResponseDto> {
-    await this.access.requireStaffAccess(user.id, hospitalId);
+    await this.hospitalAccessService.requireStaffAccess(user.id, hospitalId);
     const record = await this.requireRecord(id);
-    this.assertTransition(record.status, 'CONFIRMED');
-    const window = await this.config.getNumber(
+    this.assertTransition(record.status, "CONFIRMED");
+    const window = await this.systemConfigService.getNumber(
       RESERVATION_CONFIRMATION_WINDOW_MINUTES_KEY,
       DEFAULT_CONFIRMATION_WINDOW_MINUTES,
     );
     const now = new Date();
-    await this.repo.transition(
+    await this.reservationRepository.transition(
       id,
       record.status,
-      'CONFIRMED',
+      "CONFIRMED",
       {
         holdExpiresAt: new Date(now.getTime() + window * 60_000),
         confirmedAt: now,
@@ -295,18 +316,18 @@ export class ReservationService {
     if (!reason) {
       throw new AppException(
         ErrorCode.VALIDATION_ERROR,
-        'A rejection reason is required.',
+        "A rejection reason is required.",
         HttpStatus.BAD_REQUEST,
-        [{ field: 'reason', constraints: ['Required.'] }],
+        [{ field: "reason", constraints: ["Required."] }],
       );
     }
-    await this.access.requireStaffAccess(user.id, hospitalId);
+    await this.hospitalAccessService.requireStaffAccess(user.id, hospitalId);
     const record = await this.requireRecord(id);
-    this.assertTransition(record.status, 'REJECTED');
-    await this.repo.transition(
+    this.assertTransition(record.status, "REJECTED");
+    await this.reservationRepository.transition(
       id,
       record.status,
-      'REJECTED',
+      "REJECTED",
       { holdExpiresAt: null, rejectionReason: reason },
       user.id,
       reason,
@@ -319,13 +340,13 @@ export class ReservationService {
     id: string,
     user: AuthUser,
   ): Promise<ReservationResponseDto> {
-    await this.access.requireStaffAccess(user.id, hospitalId);
+    await this.hospitalAccessService.requireStaffAccess(user.id, hospitalId);
     const record = await this.requireRecord(id);
-    this.assertTransition(record.status, 'ADMITTED');
-    await this.repo.transition(
+    this.assertTransition(record.status, "ADMITTED");
+    await this.reservationRepository.transition(
       id,
       record.status,
-      'ADMITTED',
+      "ADMITTED",
       { holdExpiresAt: null },
       user.id,
       null,
@@ -338,13 +359,13 @@ export class ReservationService {
     id: string,
     user: AuthUser,
   ): Promise<ReservationResponseDto> {
-    await this.access.requireStaffAccess(user.id, hospitalId);
+    await this.hospitalAccessService.requireStaffAccess(user.id, hospitalId);
     const record = await this.requireRecord(id);
-    this.assertTransition(record.status, 'NO_SHOW');
-    await this.repo.transition(
+    this.assertTransition(record.status, "NO_SHOW");
+    await this.reservationRepository.transition(
       id,
       record.status,
-      'NO_SHOW',
+      "NO_SHOW",
       { holdExpiresAt: null },
       user.id,
       null,
@@ -356,15 +377,19 @@ export class ReservationService {
 
   private async afterTransition(id: string): Promise<ReservationResponseDto> {
     const weights = await this.priorityWeights();
-    return this.present(await this.repo.findById(id), weights, new Date());
+    return this.present(
+      await this.reservationRepository.findById(id),
+      weights,
+      new Date(),
+    );
   }
 
   private async requireRecord(id: string) {
-    const record = await this.repo.findById(id);
+    const record = await this.reservationRepository.findById(id);
     if (!record) {
       throw new AppException(
         ErrorCode.COMMON_NOT_FOUND,
-        'Reservation not found.',
+        "Reservation not found.",
         HttpStatus.NOT_FOUND,
       );
     }
@@ -385,32 +410,23 @@ export class ReservationService {
   }
 
   private async isVerifiedDoctor(userId: string): Promise<boolean> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        role: true,
-        doctorProfile: { select: { status: true } },
-      },
-    });
-    return user?.role === 'DOCTOR' && user.doctorProfile?.status === 'VERIFIED';
+    return this.userRepository.isVerifiedDoctor(userId);
   }
 
   private async assertContactVerified(userId: string): Promise<void> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { phoneVerifiedAt: true },
-    });
-    if (!user?.phoneVerifiedAt) {
+    const isContactVerified =
+      await this.userRepository.isContactVerified(userId);
+    if (!isContactVerified) {
       throw new AppException(
         ErrorCode.AUTH_FORBIDDEN,
-        'A contact-verified account is required to request a reservation.',
+        "A contact-verified account is required to request a reservation.",
         HttpStatus.FORBIDDEN,
       );
     }
   }
 
   private async priorityWeights(): Promise<PriorityWeights> {
-    return this.config.getJson<PriorityWeights>(
+    return this.systemConfigService.getJson<PriorityWeights>(
       RESERVATION_PRIORITY_WEIGHTS_KEY,
       DEFAULT_PRIORITY_WEIGHTS,
     );
@@ -425,7 +441,7 @@ export class ReservationService {
     if (!record) {
       throw new AppException(
         ErrorCode.COMMON_NOT_FOUND,
-        'Reservation not found.',
+        "Reservation not found.",
         HttpStatus.NOT_FOUND,
       );
     }
@@ -445,8 +461,8 @@ export class ReservationService {
     }) as { verifiedDoctor: number; urgency: number; waiting: number };
     const score = Math.max(0, Math.min(100, record.priorityScore + waiting));
     const isVerifiedDoctor =
-      record.requester.role === 'DOCTOR' &&
-      record.requester.doctorProfile?.status === 'VERIFIED';
+      record.requester.role === "DOCTOR" &&
+      record.requester.doctorProfile?.status === "VERIFIED";
     const model: ReservationModel = toReservationModel(
       record,
       isVerifiedDoctor,
@@ -461,10 +477,7 @@ export class ReservationService {
   }
 }
 
-function computeAge(
-  ageYears?: number,
-  dateOfBirth?: string,
-): number | null {
+function computeAge(ageYears?: number, dateOfBirth?: string): number | null {
   if (ageYears !== undefined && ageYears !== null) return ageYears;
   if (!dateOfBirth) return null;
   const dob = new Date(dateOfBirth);

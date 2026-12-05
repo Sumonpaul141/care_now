@@ -30,7 +30,7 @@ import { type HospitalPage, HospitalService } from '../services/hospital.service
 
 @Controller('hospitals')
 export class HospitalController {
-  constructor(private readonly hospitals: HospitalService) {}
+  constructor(private readonly hospitalService: HospitalService) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -39,21 +39,21 @@ export class HospitalController {
     @CurrentUser() user: AuthUser,
     @Body() dto: RegisterHospitalRequestDto,
   ): Promise<HospitalResponseDto> {
-    return this.hospitals.register(user.id, dto);
+    return this.hospitalService.register(user.id, dto);
   }
 
   @Get('me')
   @Roles(UserRole.HOSPITAL_ADMIN, UserRole.HOSPITAL_STAFF)
   @ResponseMessage('Hospital retrieved.')
   getMine(@CurrentUser() user: AuthUser): Promise<HospitalResponseDto> {
-    return this.hospitals.getMine(user);
+    return this.hospitalService.getMine(user);
   }
 
   @Get()
   @Roles(UserRole.PLATFORM_ADMIN)
   @ResponseMessage('Hospitals retrieved.')
   list(@Query() query: ListHospitalsQueryDto): Promise<HospitalPage> {
-    return this.hospitals.listForAdmin(query);
+    return this.hospitalService.listForAdmin(query);
   }
 
   @Get(':id')
@@ -63,7 +63,7 @@ export class HospitalController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthUser,
   ): Promise<HospitalResponseDto> {
-    return this.hospitals.get(id, user);
+    return this.hospitalService.get(id, user);
   }
 
   @Patch(':id')
@@ -74,7 +74,7 @@ export class HospitalController {
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateHospitalRequestDto,
   ): Promise<HospitalResponseDto> {
-    return this.hospitals.update(id, user, dto);
+    return this.hospitalService.update(id, user, dto);
   }
 
   @Post(':id/review')
@@ -86,7 +86,7 @@ export class HospitalController {
     @CurrentUser() user: AuthUser,
     @Body() dto: ReviewHospitalRequestDto,
   ): Promise<HospitalResponseDto> {
-    return this.hospitals.review(id, user.id, dto);
+    return this.hospitalService.review(id, user.id, dto);
   }
 
   @Get(':id/staff')
@@ -96,7 +96,7 @@ export class HospitalController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthUser,
   ): Promise<StaffResponseDto[]> {
-    return this.hospitals.listStaff(id, user);
+    return this.hospitalService.listStaff(id, user);
   }
 
   @Post(':id/staff')
@@ -108,7 +108,7 @@ export class HospitalController {
     @CurrentUser() user: AuthUser,
     @Body() dto: CreateHospitalStaffRequestDto,
   ): Promise<CreatedStaffResponseDto> {
-    return this.hospitals.createStaff(id, user, dto);
+    return this.hospitalService.createStaff(id, user, dto);
   }
 
   @Patch(':id/staff/:staffId')
@@ -120,6 +120,6 @@ export class HospitalController {
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateHospitalStaffRequestDto,
   ): Promise<StaffResponseDto> {
-    return this.hospitals.updateStaff(id, staffId, user, dto);
+    return this.hospitalService.updateStaff(id, staffId, user, dto);
   }
 }

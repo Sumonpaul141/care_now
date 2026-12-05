@@ -19,7 +19,7 @@ import { CareUnitService } from '../services/care-unit.service';
 
 @Controller('hospitals/:hospitalId/care-units')
 export class HospitalCareUnitController {
-  constructor(private readonly careUnits: CareUnitService) {}
+  constructor(private readonly careUnitService: CareUnitService) {}
 
   @Post()
   @Roles(UserRole.HOSPITAL_ADMIN)
@@ -30,7 +30,7 @@ export class HospitalCareUnitController {
     @CurrentUser() user: AuthUser,
     @Body() dto: CreateCareUnitRequestDto,
   ): Promise<CareUnitResponseDto> {
-    return this.careUnits.create(hospitalId, user, dto);
+    return this.careUnitService.create(hospitalId, user, dto);
   }
 
   @Get()
@@ -40,7 +40,7 @@ export class HospitalCareUnitController {
     @Param('hospitalId', ParseUUIDPipe) hospitalId: string,
     @CurrentUser() user: AuthUser,
   ): Promise<CareUnitResponseDto[]> {
-    return this.careUnits.list(hospitalId, user);
+    return this.careUnitService.list(hospitalId, user);
   }
 
   @Get(':id')
@@ -51,6 +51,6 @@ export class HospitalCareUnitController {
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthUser,
   ): Promise<CareUnitResponseDto> {
-    return this.careUnits.getForHospital(hospitalId, id, user);
+    return this.careUnitService.getForHospital(hospitalId, id, user);
   }
 }

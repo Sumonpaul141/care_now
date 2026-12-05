@@ -51,11 +51,11 @@ export interface AvailabilityLogPage {
 @Injectable()
 export class CareUnitService {
   constructor(
-    private readonly careUnits: CareUnitRepository,
-    private readonly facilities: FacilityRepository,
-    private readonly access: HospitalAccessService,
-    private readonly config: SystemConfigService,
-    private readonly transaction: TransactionService,
+    private readonly careUnitRepository: CareUnitRepository,
+    private readonly facilityService: FacilityRepository,
+    private readonly hospitalAccessService: HospitalAccessService,
+    private readonly systemConfigService: SystemConfigService,
+    private readonly transactionService: TransactionService,
   ) {}
 
   async create(
@@ -63,27 +63,27 @@ export class CareUnitService {
     user: AuthUser,
     dto: CreateCareUnitRequestDto,
   ): Promise<CareUnitResponseDto> {
-    const access = await this.access.requireAdminAccess(user.id, hospitalId);
-    this.access.assertOperational(access.hospital);
+    const access = await this.hospitalAccessService.requireAdminAccess(user.id, hospitalId);
+    this.hospitalAccessService.assertOperational(access.hospital);
     if (dto.availableBeds > dto.totalBeds) {
       throw this.validation(
         'availableBeds',
         'Available beds cannot exceed total beds.',
       );
     }
-    if (await this.careUnits.findByHospitalAndName(hospitalId, dto.name)) {
+    if (await this.careUnitRepository.findByHospitalAndName(hospitalId, dto.name)) {
       throw this.conflict('A care unit with this name already exists in the hospital.');
     }
 
     const facilityInputs = await this.resolveFacilities(dto.facilities, dto.type);
-    const threshold = await this.config.getNumber(
+    const threshold = await this.systemConfigService.getNumber(
       AVAILABILITY_LIMITED_THRESHOLD_KEY,
       DEFAULT_LIMITED_THRESHOLD_PERCENT,
     );
     const status = suggestAvailabilityStatus(dto.availableBeds, dto.totalBeds, threshold);
 
-    const created = await this.transaction.run(async (tx) => {
-      const unit = await this.careUnits.create(
+    const created = await this.transactionService.run(async (tx) => {
+      const unit = await this.careUnitRepository.create(
         {
           hospitalId,
           name: dto.name,
@@ -97,7 +97,7 @@ export class CareUnitService {
         },
         tx,
       );
-      await this.careUnits.replaceFacilities(unit.id, facilityInputs, tx);
+      await this.careUnitRepository.replaceFacilities(unit.id, facilityInputs, tx);
       return unit;
     });
 
@@ -105,8 +105,8 @@ export class CareUnitService {
   }
 
   async list(hospitalId: string, user: AuthUser): Promise<CareUnitResponseDto[]> {
-    await this.access.requireStaffAccess(user.id, hospitalId);
-    const units = await this.careUnits.listByHospital(hospitalId);
+    await this.hospitalAccessService.requireStaffAccess(user.id, hospitalId);
+    const units = await this.careUnitRepository.listByHospital(hospitalId);
     return this.presentMany(units);
   }
 
@@ -115,7 +115,7 @@ export class CareUnitService {
     id: string,
     user: AuthUser,
   ): Promise<CareUnitResponseDto> {
-    await this.access.requireStaffAccess(user.id, hospitalId);
+    await this.hospitalAccessService.requireStaffAccess(user.id, hospitalId);
     const unit = await this.requireUnit(id);
     if (unit.hospitalId !== hospitalId) {
       throw this.notFound('Care unit not found.');
@@ -129,22 +129,22 @@ export class CareUnitService {
     dto: UpdateCareUnitRequestDto,
   ): Promise<CareUnitResponseDto> {
     const existing = await this.requireUnit(id);
-    await this.access.requireAdminAccess(user.id, existing.hospitalId);
-    this.access.assertOperational(
-      (await this.access.requireStaffAccess(user.id, existing.hospitalId)).hospital,
+    await this.hospitalAccessService.requireAdminAccess(user.id, existing.hospitalId);
+    this.hospitalAccessService.assertOperational(
+      (await this.hospitalAccessService.requireStaffAccess(user.id, existing.hospitalId)).hospital,
     );
 
-    const threshold = await this.config.getNumber(
+    const threshold = await this.systemConfigService.getNumber(
       AVAILABILITY_LIMITED_THRESHOLD_KEY,
       DEFAULT_LIMITED_THRESHOLD_PERCENT,
     );
 
-    const updated = await this.transaction.run(async (tx) => {
-      const current = await this.careUnits.lockForUpdate(id, tx);
+    const updated = await this.transactionService.run(async (tx) => {
+      const current = await this.careUnitRepository.lockForUpdate(id, tx);
       if (!current) throw this.notFound('Care unit not found.');
 
       if (dto.name && dto.name !== current.name) {
-        const nameTaken = await this.careUnits.findByHospitalAndName(
+        const nameTaken = await this.careUnitRepository.findByHospitalAndName(
           current.hospitalId,
           dto.name,
           tx,
@@ -155,7 +155,7 @@ export class CareUnitService {
       }
 
       if (dto.type && dto.type !== current.type) {
-        const links = await this.careUnits.listFacilities(current.id, tx);
+        const links = await this.careUnitRepository.listFacilities(current.id, tx);
         const incompatible = links.filter(
           (link) => !link.facility.applicableUnitTypes.includes(dto.type as CareUnitType),
         );
@@ -174,7 +174,7 @@ export class CareUnitService {
           'Available beds cannot exceed total beds.',
         );
       }
-      const activeHolds = await this.careUnits.countActiveHolds(current.id, new Date(), tx);
+      const activeHolds = await this.careUnitRepository.countActiveHolds(current.id, new Date(), tx);
       if (totalBeds < activeHolds) {
         throw this.validation(
           'totalBeds',
@@ -191,7 +191,7 @@ export class CareUnitService {
       const statusChanged = status !== current.status;
       const now = new Date();
 
-      const next = await this.careUnits.update(
+      const next = await this.careUnitRepository.update(
         current.id,
         {
           ...(dto.name !== undefined ? { name: dto.name } : {}),
@@ -211,7 +211,7 @@ export class CareUnitService {
       );
 
       if (availabilityChanged || statusChanged) {
-        await this.careUnits.createAvailabilityLog(
+        await this.careUnitRepository.createAvailabilityLog(
           {
             careUnitId: current.id,
             changedById: user.id,
@@ -236,14 +236,14 @@ export class CareUnitService {
     dto: SetCareUnitFacilitiesRequestDto,
   ): Promise<CareUnitResponseDto> {
     const existing = await this.requireUnit(id);
-    await this.access.requireAdminAccess(user.id, existing.hospitalId);
-    this.access.assertOperational(
-      (await this.access.requireStaffAccess(user.id, existing.hospitalId)).hospital,
+    await this.hospitalAccessService.requireAdminAccess(user.id, existing.hospitalId);
+    this.hospitalAccessService.assertOperational(
+      (await this.hospitalAccessService.requireStaffAccess(user.id, existing.hospitalId)).hospital,
     );
 
     const inputs = await this.resolveFacilities(dto.facilities, existing.type);
-    await this.transaction.run((tx) =>
-      this.careUnits.replaceFacilities(existing.id, inputs, tx),
+    await this.transactionService.run((tx) =>
+      this.careUnitRepository.replaceFacilities(existing.id, inputs, tx),
     );
     return (await this.presentMany([existing]))[0];
   }
@@ -254,10 +254,10 @@ export class CareUnitService {
     isActive: boolean,
   ): Promise<CareUnitResponseDto> {
     const existing = await this.requireUnit(id);
-    await this.access.requireAdminAccess(user.id, existing.hospitalId);
+    await this.hospitalAccessService.requireAdminAccess(user.id, existing.hospitalId);
 
     if (!isActive) {
-      const holds = await this.careUnits.countActiveHolds(id, new Date());
+      const holds = await this.careUnitRepository.countActiveHolds(id, new Date());
       if (holds > 0) {
         throw new AppException(
           ErrorCode.CARE_UNIT_DEACTIVATION_BLOCKED,
@@ -266,12 +266,12 @@ export class CareUnitService {
         );
       }
     } else {
-      this.access.assertOperational(
-        (await this.access.requireStaffAccess(user.id, existing.hospitalId)).hospital,
+      this.hospitalAccessService.assertOperational(
+        (await this.hospitalAccessService.requireStaffAccess(user.id, existing.hospitalId)).hospital,
       );
     }
 
-    const updated = await this.careUnits.update(existing.id, { isActive });
+    const updated = await this.careUnitRepository.update(existing.id, { isActive });
     return (await this.presentMany([updated]))[0];
   }
 
@@ -281,8 +281,8 @@ export class CareUnitService {
     dto: UpdateAvailabilityRequestDto,
   ): Promise<AvailabilityUpdateResponseDto> {
     const existing = await this.requireUnit(id);
-    const access = await this.access.requireStaffAccess(user.id, existing.hospitalId);
-    this.access.assertOperational(access.hospital);
+    const access = await this.hospitalAccessService.requireStaffAccess(user.id, existing.hospitalId);
+    this.hospitalAccessService.assertOperational(access.hospital);
 
     const hasAbsolute = dto.availableBeds !== undefined;
     const hasDelta = dto.delta !== undefined;
@@ -302,13 +302,13 @@ export class CareUnitService {
       );
     }
 
-    const threshold = await this.config.getNumber(
+    const threshold = await this.systemConfigService.getNumber(
       AVAILABILITY_LIMITED_THRESHOLD_KEY,
       DEFAULT_LIMITED_THRESHOLD_PERCENT,
     );
 
-    const result = await this.transaction.run(async (tx) => {
-      const current = await this.careUnits.lockForUpdate(id, tx);
+    const result = await this.transactionService.run(async (tx) => {
+      const current = await this.careUnitRepository.lockForUpdate(id, tx);
       if (!current) throw this.notFound('Care unit not found.');
 
       const availableBeds = hasAbsolute
@@ -328,7 +328,7 @@ export class CareUnitService {
           ? AvailabilityStatus.CLOSED
           : suggestAvailabilityStatus(availableBeds, current.totalBeds, threshold);
 
-      const unit = await this.careUnits.update(
+      const unit = await this.careUnitRepository.update(
         current.id,
         {
           availableBeds,
@@ -337,7 +337,7 @@ export class CareUnitService {
         },
         tx,
       );
-      const change = await this.careUnits.createAvailabilityLog(
+      const change = await this.careUnitRepository.createAvailabilityLog(
         {
           careUnitId: current.id,
           changedById: user.id,
@@ -364,8 +364,8 @@ export class CareUnitService {
     query: ListAvailabilityLogsQueryDto,
   ): Promise<AvailabilityLogPage> {
     const unit = await this.requireUnit(id);
-    await this.access.requireStaffAccess(user.id, unit.hospitalId);
-    const { items, total } = await this.careUnits.listAvailabilityLogs(
+    await this.hospitalAccessService.requireStaffAccess(user.id, unit.hospitalId);
+    const { items, total } = await this.careUnitRepository.listAvailabilityLogs(
       id,
       query.page,
       query.limit,
@@ -380,13 +380,13 @@ export class CareUnitService {
     if (units.length === 0) return [];
     const ids = units.map((unit) => unit.id);
     const [facilities, holds, threshold, staleHours] = await Promise.all([
-      this.careUnits.listFacilitiesForUnits(ids),
-      this.careUnits.countActiveHoldsForUnits(ids, new Date()),
-      this.config.getNumber(
+      this.careUnitRepository.listFacilitiesForUnits(ids),
+      this.careUnitRepository.countActiveHoldsForUnits(ids, new Date()),
+      this.systemConfigService.getNumber(
         AVAILABILITY_LIMITED_THRESHOLD_KEY,
         DEFAULT_LIMITED_THRESHOLD_PERCENT,
       ),
-      this.config.getNumber(
+      this.systemConfigService.getNumber(
         AVAILABILITY_STALE_THRESHOLD_KEY,
         DEFAULT_STALE_THRESHOLD_HOURS,
       ),
@@ -425,7 +425,7 @@ export class CareUnitService {
       throw this.facilityInvalid('Attach each facility only once.');
     }
 
-    const found = await this.facilities.findByIds(ids);
+    const found = await this.facilityService.findByIds(ids);
     if (found.length !== ids.length) {
       throw this.facilityInvalid('One or more facilities do not exist.');
     }
@@ -445,7 +445,7 @@ export class CareUnitService {
   }
 
   private async requireUnit(id: string): Promise<CareUnitModel> {
-    const unit = await this.careUnits.findById(id);
+    const unit = await this.careUnitRepository.findById(id);
     if (!unit) throw this.notFound('Care unit not found.');
     return unit;
   }

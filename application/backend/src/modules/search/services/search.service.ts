@@ -41,19 +41,19 @@ const EARTH_RADIUS_KM = 6371;
 @Injectable()
 export class SearchService {
   constructor(
-    private readonly search: SearchRepository,
-    private readonly config: SystemConfigService,
+    private readonly searchRepository: SearchRepository,
+    private readonly systemConfigService: SystemConfigService,
   ) {}
 
   async searchCareUnits(dto: SearchCareUnitsQueryDto): Promise<SearchPage> {
     const query = this.normalize(dto);
     const [models, threshold, staleHours] = await Promise.all([
-      this.search.findMany(query),
-      this.config.getNumber(
+      this.searchRepository.findMany(query),
+      this.systemConfigService.getNumber(
         AVAILABILITY_LIMITED_THRESHOLD_KEY,
         DEFAULT_LIMITED_THRESHOLD_PERCENT,
       ),
-      this.config.getNumber(
+      this.systemConfigService.getNumber(
         AVAILABILITY_STALE_THRESHOLD_KEY,
         DEFAULT_STALE_THRESHOLD_HOURS,
       ),
@@ -90,7 +90,7 @@ export class SearchService {
   }
 
   async getCareUnit(id: string): Promise<CareUnitSearchDetailDto> {
-    const model = await this.search.findPublicById(id);
+    const model = await this.searchRepository.findPublicById(id);
     if (!model) {
       throw new AppException(
         ErrorCode.COMMON_NOT_FOUND,
@@ -99,11 +99,11 @@ export class SearchService {
       );
     }
     const [threshold, staleHours] = await Promise.all([
-      this.config.getNumber(
+      this.systemConfigService.getNumber(
         AVAILABILITY_LIMITED_THRESHOLD_KEY,
         DEFAULT_LIMITED_THRESHOLD_PERCENT,
       ),
-      this.config.getNumber(
+      this.systemConfigService.getNumber(
         AVAILABILITY_STALE_THRESHOLD_KEY,
         DEFAULT_STALE_THRESHOLD_HOURS,
       ),

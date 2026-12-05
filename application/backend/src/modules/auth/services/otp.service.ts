@@ -29,7 +29,7 @@ export class OtpService {
 
   constructor(
     private readonly otpRepository: OtpRepository,
-    private readonly passwords: PasswordService,
+    private readonly passwordService: PasswordService,
     config: ConfigService<EnvConfig, true>,
   ) {
     this.exposeCode = config.get('NODE_ENV', { infer: true }) !== 'production';
@@ -53,7 +53,7 @@ export class OtpService {
     }
 
     const code = this.generateCode();
-    const codeHash = await this.passwords.hashOtp(code);
+    const codeHash = await this.passwordService.hashOtp(code);
     const otp = await this.otpRepository.create(
       {
         userId,
@@ -89,7 +89,7 @@ export class OtpService {
       throw this.invalid('Too many incorrect attempts. Request a new code.');
     }
 
-    const matches = await this.passwords.compareOtp(code, otp.codeHash);
+    const matches = await this.passwordService.compareOtp(code, otp.codeHash);
     if (!matches) {
       await this.otpRepository.incrementAttempts(otp.id, db);
       const remaining = OTP_MAX_ATTEMPTS - otp.attempts - 1;

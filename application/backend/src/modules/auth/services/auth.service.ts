@@ -39,28 +39,28 @@ export interface RequestContext {
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly users: UserRepository,
-    private readonly refreshTokens: RefreshTokenRepository,
-    private readonly otp: OtpService,
-    private readonly throttle: LoginThrottleService,
-    private readonly tokens: TokenService,
-    private readonly passwords: PasswordService,
-    private readonly transaction: TransactionService,
+    private readonly userRepository: UserRepository,
+    private readonly refreshTokensRepository: RefreshTokenRepository,
+    private readonly otpService: OtpService,
+    private readonly throttleService: LoginThrottleService,
+    private readonly tokenService: TokenService,
+    private readonly passwordService: PasswordService,
+    private readonly transactionService: TransactionService,
   ) {}
 
   async register(dto: RegisterRequestDto): Promise<OtpChallengeResponseDto> {
     const phone = normalizePhone(dto.phone);
-    if (await this.users.isPhoneTaken(phone)) {
+    if (await this.userRepository.isPhoneTaken(phone)) {
       throw this.conflict('This phone number is already registered.');
     }
     const email = dto.email?.toLowerCase() ?? null;
-    if (email && (await this.users.isEmailTaken(email))) {
+    if (email && (await this.userRepository.isEmailTaken(email))) {
       throw this.conflict('This email address is already registered.');
     }
 
-    const passwordHash = await this.passwords.hashPassword(dto.password ?? "12345678");
-    const issued = await this.transaction.run(async (tx) => {
-      const user = await this.users.create(
+    const passwordHash = await this.passwordService.hashPassword(dto.password ?? "12345678");
+    const issued = await this.transactionService.run(async (tx) => {
+      const user = await this.userRepository.create(
         {
           fullName: dto.fullName.trim(),
           phone,
@@ -70,7 +70,7 @@ export class AuthService {
         },
         tx,
       );
-      return this.otp.issue(user.id, user.phone, OtpPurpose.REGISTER, tx);
+      return this.otpService.issue(user.id, user.phone, OtpPurpose.REGISTER, tx);
     });
 
     return this.toChallenge(issued);
@@ -85,7 +85,7 @@ export class AuthService {
     }
 
     const target = this.normalizeTarget(dto.target);
-    const user = await this.users.findByIdentifier(target);
+    const user = await this.userRepository.findByIdentifier(target);
     if (!user) {
       throw new AppException(
         ErrorCode.COMMON_NOT_FOUND,
@@ -95,7 +95,7 @@ export class AuthService {
     }
     this.assertActive(user);
 
-    const issued = await this.otp.issue(user.id, target, dto.purpose);
+    const issued = await this.otpService.issue(user.id, target, dto.purpose);
     return this.toChallenge(issued);
   }
 
@@ -108,12 +108,12 @@ export class AuthService {
     passwordReset?: { resetToken: string; expiresAt: Date };
   }> {
     const target = this.normalizeTarget(dto.target);
-    const otp = await this.otp.verify(target, dto.purpose, dto.code);
+    const otp = await this.otpService.verify(target, dto.purpose, dto.code);
     if (!otp.userId) {
       throw new AppException(ErrorCode.AUTH_INVALID_OTP, 'Verification failed.', HttpStatus.BAD_REQUEST);
     }
 
-    const user = await this.users.findById(otp.userId);
+    const user = await this.userRepository.findById(otp.userId);
     if (!user) {
       throw new AppException(ErrorCode.AUTH_INVALID_OTP, 'Verification failed.', HttpStatus.BAD_REQUEST);
     }
@@ -124,18 +124,18 @@ export class AuthService {
       case OtpPurpose.REGISTER:
       case OtpPurpose.LOGIN: {
         const channel = this.channelOf(target, user);
-        const verified = await this.users.markVerified(user.id, channel, now);
-        const loggedIn = await this.users.updateLastLogin(user.id, now);
+        const verified = await this.userRepository.markVerified(user.id, channel, now);
+        const loggedIn = await this.userRepository.updateLastLogin(user.id, now);
         const issued = await this.createSession(loggedIn, context);
         return { user: toUserResponseDto(verified), tokens: issued };
       }
       case OtpPurpose.PASSWORD_RESET: {
-        const reset = await this.tokens.issuePasswordResetToken(user.id);
+        const reset = await this.tokenService.issuePasswordResetToken(user.id);
         return { passwordReset: { resetToken: reset.token, expiresAt: reset.expiresAt } };
       }
       case OtpPurpose.CONTACT_CHANGE: {
         const channel = isBangladeshPhone(target) ? 'phone' : 'email';
-        const updated = await this.users.updateContact(
+        const updated = await this.userRepository.updateContact(
           user.id,
           channel === 'phone'
             ? { phone: target, phoneVerifiedAt: now }
@@ -150,30 +150,30 @@ export class AuthService {
 
   async loginWithPassword(dto: LoginRequestDto, context: RequestContext): Promise<AuthResponseDto> {
     const identifier = this.normalizeIdentifier(dto.identifier);
-    this.throttle.assertAllowed(identifier, context.ipAddress);
+    this.throttleService.assertAllowed(identifier, context.ipAddress);
 
-    const user = await this.users.findByIdentifier(identifier);
+    const user = await this.userRepository.findByIdentifier(identifier);
     if (!user || !user.passwordHash) {
-      this.throttle.recordFailure(identifier, context.ipAddress);
+      this.throttleService.recordFailure(identifier, context.ipAddress);
       throw this.invalidCredentials();
     }
     this.assertActive(user);
 
-    const matches = await this.passwords.comparePassword(dto.password, user.passwordHash);
+    const matches = await this.passwordService.comparePassword(dto.password, user.passwordHash);
     if (!matches) {
-      this.throttle.recordFailure(identifier, context.ipAddress);
+      this.throttleService.recordFailure(identifier, context.ipAddress);
       throw this.invalidCredentials();
     }
-    this.throttle.clear(identifier, context.ipAddress);
+    this.throttleService.clear(identifier, context.ipAddress);
 
-    const loggedIn = await this.users.updateLastLogin(user.id, new Date());
+    const loggedIn = await this.userRepository.updateLastLogin(user.id, new Date());
     const issued = await this.createSession(loggedIn, context);
     return { user: toUserResponseDto(loggedIn), tokens: issued };
   }
 
   async refresh(dto: RefreshRequestDto, context: RequestContext): Promise<AuthTokensDto> {
-    const payload = await this.tokens.verifyRefreshToken(dto.refreshToken);
-    const stored = await this.refreshTokens.findByHash(this.tokens.hashToken(dto.refreshToken));
+    const payload = await this.tokenService.verifyRefreshToken(dto.refreshToken);
+    const stored = await this.refreshTokensRepository.findByHash(this.tokenService.hashToken(dto.refreshToken));
     if (!stored || stored.revokedAt || stored.expiresAt.getTime() <= Date.now()) {
       throw new AppException(
         ErrorCode.AUTH_REFRESH_INVALID,
@@ -182,7 +182,7 @@ export class AuthService {
       );
     }
 
-    const user = await this.users.findById(payload.sub);
+    const user = await this.userRepository.findById(payload.sub);
     if (!user) {
       throw new AppException(
         ErrorCode.AUTH_REFRESH_INVALID,
@@ -192,19 +192,19 @@ export class AuthService {
     }
     this.assertActive(user);
 
-    const pair = await this.tokens.issuePair(this.principal(user));
-    await this.transaction.run(async (tx) => {
-      const created = await this.refreshTokens.create(
+    const pair = await this.tokenService.issuePair(this.principal(user));
+    await this.transactionService.run(async (tx) => {
+      const created = await this.refreshTokensRepository.create(
         {
           userId: user.id,
-          tokenHash: this.tokens.hashToken(pair.refreshToken),
+          tokenHash: this.tokenService.hashToken(pair.refreshToken),
           expiresAt: pair.refreshExpiresAt,
           userAgent: context.userAgent,
           ipAddress: context.ipAddress,
         },
         tx,
       );
-      const revoked = await this.refreshTokens.revokeIfActive(stored.id, created.id, new Date(), tx);
+      const revoked = await this.refreshTokensRepository.revokeIfActive(stored.id, created.id, new Date(), tx);
       if (!revoked) {
         throw new AppException(
           ErrorCode.AUTH_REFRESH_INVALID,
@@ -218,9 +218,9 @@ export class AuthService {
   }
 
   async logout(dto: LogoutRequestDto): Promise<{ loggedOut: true }> {
-    const stored = await this.refreshTokens.findByHash(this.tokens.hashToken(dto.refreshToken));
+    const stored = await this.refreshTokensRepository.findByHash(this.tokenService.hashToken(dto.refreshToken));
     if (stored && !stored.revokedAt) {
-      await this.refreshTokens.revokeIfActive(stored.id, null, new Date());
+      await this.refreshTokensRepository.revokeIfActive(stored.id, null, new Date());
     }
     return { loggedOut: true };
   }
@@ -232,7 +232,7 @@ export class AuthService {
 
   async updateProfile(userId: string, dto: UpdateProfileRequestDto): Promise<UserResponseDto> {
     await this.requireUser(userId);
-    const updated = await this.users.updateProfile(userId, {
+    const updated = await this.userRepository.updateProfile(userId, {
       ...(dto.fullName !== undefined ? { fullName: dto.fullName.trim() } : {}),
       ...(dto.preferredLocale !== undefined ? { preferredLocale: dto.preferredLocale } : {}),
     });
@@ -250,10 +250,10 @@ export class AuthService {
 
     const phone = dto.phone ? normalizePhone(dto.phone) : undefined;
     const email = dto.email?.toLowerCase();
-    if (phone && (await this.users.isPhoneTaken(phone, user.id))) {
+    if (phone && (await this.userRepository.isPhoneTaken(phone, user.id))) {
       throw this.conflict('This phone number is already registered.');
     }
-    if (email && (await this.users.isEmailTaken(email, user.id))) {
+    if (email && (await this.userRepository.isEmailTaken(email, user.id))) {
       throw this.conflict('This email address is already registered.');
     }
 
@@ -262,13 +262,13 @@ export class AuthService {
       throw this.validation('phone', 'Provide a new phone number or email address.');
     }
 
-    const issued = await this.otp.issue(user.id, target, OtpPurpose.CONTACT_CHANGE);
+    const issued = await this.otpService.issue(user.id, target, OtpPurpose.CONTACT_CHANGE);
     return this.toChallenge(issued);
   }
 
   async resetPassword(dto: ResetPasswordRequestDto): Promise<{ reset: true }> {
-    const payload = await this.tokens.verifyPasswordResetToken(dto.resetToken);
-    const user = await this.users.findById(payload.sub);
+    const payload = await this.tokenService.verifyPasswordResetToken(dto.resetToken);
+    const user = await this.userRepository.findById(payload.sub);
     if (!user) {
       throw new AppException(
         ErrorCode.AUTH_PASSWORD_RESET_INVALID,
@@ -278,19 +278,19 @@ export class AuthService {
     }
     this.assertActive(user);
 
-    const passwordHash = await this.passwords.hashPassword(dto.newPassword);
-    await this.transaction.run(async (tx) => {
-      await this.users.updatePassword(user.id, passwordHash, tx);
-      await this.refreshTokens.revokeAllForUser(user.id, new Date(), tx);
+    const passwordHash = await this.passwordService.hashPassword(dto.newPassword);
+    await this.transactionService.run(async (tx) => {
+      await this.userRepository.updatePassword(user.id, passwordHash, tx);
+      await this.refreshTokensRepository.revokeAllForUser(user.id, new Date(), tx);
     });
     return { reset: true };
   }
 
   private async createSession(user: UserModel, context: RequestContext): Promise<AuthTokensDto> {
-    const pair = await this.tokens.issuePair(this.principal(user));
-    const stored = await this.refreshTokens.create({
+    const pair = await this.tokenService.issuePair(this.principal(user));
+    const stored = await this.refreshTokensRepository.create({
       userId: user.id,
-      tokenHash: this.tokens.hashToken(pair.refreshToken),
+      tokenHash: this.tokenService.hashToken(pair.refreshToken),
       expiresAt: pair.refreshExpiresAt,
       userAgent: context.userAgent,
       ipAddress: context.ipAddress,
@@ -334,7 +334,7 @@ export class AuthService {
   }
 
   private async requireUser(userId: string): Promise<UserModel> {
-    const user = await this.users.findById(userId);
+    const user = await this.userRepository.findById(userId);
     if (!user) {
       throw new AppException(ErrorCode.COMMON_NOT_FOUND, 'User not found.', HttpStatus.NOT_FOUND);
     }
