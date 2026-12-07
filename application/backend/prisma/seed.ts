@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { CareUnitType, PrismaClient, UserRole } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
@@ -92,10 +91,10 @@ const systemConfigs = [
 
 /** Default platform administrator, recreated by every migrate + seed (TASK-014). */
 const platformAdmin = {
-  fullName: process.env.PLATFORM_ADMIN_NAME ?? 'Sumon Paul',
-  phone: process.env.PLATFORM_ADMIN_PHONE ?? '+8801670738815',
-  email: process.env.PLATFORM_ADMIN_EMAIL ?? 'esssumon@gmail.com',
-  password: process.env.PLATFORM_ADMIN_PASSWORD ?? '123456',
+  fullName: 'Sumon Paul',
+  phone: '+8801670738815',
+  email: 'esssumon@gmail.com',
+  password: '123456',
 };
 
 async function main(): Promise<void> {
