@@ -1,7 +1,8 @@
-import { CareUnitType } from '@prisma/client';
+import { AvailabilityStatus, CareUnitType } from '@prisma/client';
 import { Transform } from 'class-transformer';
 import {
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -54,4 +55,11 @@ export class UpdateCareUnitRequestDto {
   @IsString()
   @MaxLength(5000)
   notes?: string | null;
+
+  @IsOptional()
+  @IsEnum(AvailabilityStatus)
+  @IsIn([AvailabilityStatus.CLOSED], {
+    message: 'Only CLOSED can be set manually; other statuses are calculated from bed counts.',
+  })
+  status?: AvailabilityStatus;
 }

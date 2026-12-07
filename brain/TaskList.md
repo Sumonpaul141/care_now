@@ -6,12 +6,13 @@ Format: `- [ ] TASK-000 | Title | refs | area`
 
 ## Now
 
-- [ ] TASK-011 | Care-unit update DTO should expose `status` (only CLOSED is settable); currently unreachable via API though `CareUnitService.update` supports it | backend
+- (none)
 
 ## Done
 
 - [x] TASK-013 | Role-aware hospital entry points — header console link, profile hospital card, footer link | SRS `FR-HOS-*` | frontend
 - [x] TASK-012 | Frontend public search UI — list/detail/map using search API, filters, sort, pagination | SRS `FR-SR-*` | frontend
+- [x] TASK-011 | Care-unit update DTO exposes `status` (only CLOSED settable) and service applies it | backend
 - [x] TASK-010 | Frontend hospital admin — onboarding, profile, staff, care units, facilities, availability | SRS `FR-HOS-*`, `FR-CU-*` | frontend
 - [x] TASK-009 | Reservation hold with `SELECT ... FOR UPDATE` and inbox transitions | SRS `FR-RS-*`, `FR-RH-*` | backend
 - [x] TASK-008 | Public search with filters and pagination | SRS `FR-SR-*` | backend
@@ -24,5 +25,3 @@ Format: `- [ ] TASK-000 | Title | refs | area`
 - [x] TASK-001 | Scaffold `application/backend` — NestJS, `main.ts`, `app.module.ts`, `common/`, `shared/`, Prisma init, `.env.example`, npm scripts (no worker, no tests) | ProjectStructure §2 | backend
 
 ## Backlog
-
-- [ ] TASK-011 | Care-unit update DTO should expose `status` (only CLOSED is settable); currently unreachable via API though `CareUnitService.update` supports it | backend

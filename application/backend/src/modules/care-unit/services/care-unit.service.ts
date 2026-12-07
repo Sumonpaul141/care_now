@@ -166,6 +166,13 @@ export class CareUnitService {
         }
       }
 
+      if (dto.status !== undefined && dto.status !== AvailabilityStatus.CLOSED) {
+        throw this.validation(
+          'status',
+          'Only CLOSED can be set manually; other statuses are calculated from bed counts.',
+        );
+      }
+
       const totalBeds = dto.totalBeds ?? current.totalBeds;
       const availableBeds = dto.availableBeds ?? current.availableBeds;
       if (availableBeds > totalBeds) {
@@ -185,9 +192,11 @@ export class CareUnitService {
       const availabilityChanged =
         totalBeds !== current.totalBeds || availableBeds !== current.availableBeds;
       const status =
-        availabilityChanged && current.status !== AvailabilityStatus.CLOSED
-          ? suggestAvailabilityStatus(availableBeds, totalBeds, threshold)
-          : current.status;
+        dto.status === AvailabilityStatus.CLOSED
+          ? AvailabilityStatus.CLOSED
+          : availabilityChanged && current.status !== AvailabilityStatus.CLOSED
+            ? suggestAvailabilityStatus(availableBeds, totalBeds, threshold)
+            : current.status;
       const statusChanged = status !== current.status;
       const now = new Date();
 
@@ -205,7 +214,9 @@ export class CareUnitService {
             ? { pricePerDayMinor: dto.pricePerDayMinor }
             : {}),
           ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
-          ...(availabilityChanged ? { status, lastAvailabilityUpdateAt: now } : {}),
+          ...((availabilityChanged || statusChanged)
+            ? { status, lastAvailabilityUpdateAt: now }
+            : {}),
         },
         tx,
       );
