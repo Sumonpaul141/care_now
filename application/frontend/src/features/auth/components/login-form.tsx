@@ -36,7 +36,12 @@ export function LoginForm({ next, justReset }: { next?: string; justReset?: bool
   const [formError, setFormError] = useState<string | null>(null);
 
   const busy = login.isPending || requestOtp.isPending;
-  const redirectTo = safeRedirectPath(next, localeHref(locale, routes.home));
+
+  function fallbackPath(role: string): string {
+    return role === 'PLATFORM_ADMIN'
+      ? localeHref(locale, routes.admin.root)
+      : localeHref(locale, routes.home);
+  }
 
   function validateIdentifier(): string | null {
     const normalized = normalizeIdentifier(identifier);
@@ -66,7 +71,7 @@ export function LoginForm({ next, justReset }: { next?: string; justReset?: bool
     try {
       const session = await login.mutateAsync({ identifier: normalized, password });
       signIn(session);
-      router.replace(redirectTo);
+      router.replace(safeRedirectPath(next, fallbackPath(session.user.role)));
     } catch (error) {
       setFieldErrors(fieldErrorsFrom(error));
       setFormError(messageOf(error, dictionary.auth.errors.generic));

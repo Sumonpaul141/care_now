@@ -56,6 +56,8 @@ export function toHospitalResponseDto(model: HospitalModel): HospitalResponseDto
     rejectionReason: model.rejectionReason,
     profileReviewRequired: model.profileReviewRequired,
     isActive: model.isActive,
+    careUnitTypes: model.careUnitTypes ?? [],
+    lastAvailabilityUpdateAt: model.lastAvailabilityUpdateAt ?? null,
     reviewedAt: model.reviewedAt,
     createdAt: model.createdAt,
     updatedAt: model.updatedAt,

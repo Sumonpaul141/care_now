@@ -1,7 +1,7 @@
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, IsString, Length, Max, Min } from 'class-validator';
 import { MAX_PAGE_SIZE } from '../../../../common/constants/app.constants';
-import type { HospitalStatus } from '@prisma/client';
+import type { HospitalType, HospitalStatus } from '@prisma/client';
 
 export class ListHospitalsQueryDto {
   @IsOptional()
@@ -20,6 +20,10 @@ export class ListHospitalsQueryDto {
   @IsOptional()
   @IsIn(['PENDING', 'VERIFIED', 'REJECTED', 'SUSPENDED'])
   status?: HospitalStatus;
+
+  @IsOptional()
+  @IsIn(['GOVERNMENT', 'PRIVATE', 'SEMI_GOVERNMENT', 'CHARITY'])
+  type?: HospitalType;
 
   @IsOptional()
   @Type(() => String)

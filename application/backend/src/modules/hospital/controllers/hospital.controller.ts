@@ -56,6 +56,13 @@ export class HospitalController {
     return this.hospitalService.listForAdmin(query);
   }
 
+  @Get('cities')
+  @Roles(UserRole.PLATFORM_ADMIN)
+  @ResponseMessage('Hospital cities retrieved.')
+  listCities(): Promise<string[]> {
+    return this.hospitalService.listCities();
+  }
+
   @Get(':id')
   @Roles(UserRole.HOSPITAL_ADMIN, UserRole.HOSPITAL_STAFF, UserRole.PLATFORM_ADMIN)
   @ResponseMessage('Hospital retrieved.')

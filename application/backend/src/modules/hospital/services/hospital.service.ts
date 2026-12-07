@@ -130,6 +130,7 @@ export class HospitalService {
       page: query.page,
       limit: query.limit,
       status: query.status,
+      type: query.type,
       search: query.search,
       city: query.city,
       reviewRequired:
@@ -141,6 +142,10 @@ export class HospitalService {
       items: items.map(toHospitalResponseDto),
       meta: buildPaginationMeta(total, query.page, query.limit),
     };
+  }
+
+  async listCities(): Promise<string[]> {
+    return this.hospitalRepository.listCities();
   }
 
   async getMine(user: AuthUser): Promise<HospitalResponseDto> {

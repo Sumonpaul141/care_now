@@ -9,7 +9,8 @@
     "register": "Sign up",
     "profile": "My profile",
     "logout": "Log out",
-    "registerHospital": "Register your hospital"
+    "registerHospital": "Register your hospital",
+    "adminPanel": "Admin panel"
   },
   "home": {
     "heading": "Critical care beds, without the phone calls",
@@ -349,6 +350,103 @@
       "adminOnly": "Hospital administrator access is required.",
       "generic": "Something went wrong. Please try again.",
       "loadFailed": "Could not load hospital data."
+    }
+  },
+  "admin": {
+    "panel": "Platform admin",
+    "nav": {
+      "dashboard": "Dashboard",
+      "hospitals": "Hospitals",
+      "users": "Users"
+    },
+    "dashboard": {
+      "welcome": "Welcome back, {name}",
+      "subtitle": "Manage hospital verification and platform accounts from here."
+    },
+    "hospitals": {
+      "title": "Hospitals",
+      "description": "Review hospital registrations and manage their platform status.",
+      "searchPlaceholder": "Search hospitals",
+      "allCities": "All cities",
+      "allTypes": "All types",
+      "export": "Export CSV",
+      "empty": "No hospitals match these filters.",
+      "pageInfo": "Page {page} of {total}",
+      "count": "{count} hospitals",
+      "noUnits": "No care units",
+      "noAvailability": "No updates yet",
+      "outdated": "Outdated",
+      "review": "Review",
+      "tabs": {
+        "ALL": "All",
+        "VERIFIED": "Verified",
+        "PENDING": "Pending verification",
+        "SUSPENDED": "Suspended"
+      },
+      "columns": {
+        "hospital": "Hospital",
+        "type": "Type",
+        "careUnits": "Care units",
+        "availability": "Availability data",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "reviewTitle": "Review hospital",
+      "reviewDescription": "Approve, reject or suspend this hospital.",
+      "decision": "Decision",
+      "approve": "Approve",
+      "reject": "Reject",
+      "suspend": "Suspend",
+      "reason": "Reason",
+      "reasonHint": "Required for rejection and suspension.",
+      "reasonRequired": "A reason is required.",
+      "confirm": "Save decision",
+      "saving": "Saving…",
+      "reviewed": "Hospital review recorded.",
+      "rejection": "Reason given when rejecting or suspending."
+    },
+    "users": {
+      "title": "Users",
+      "description": "Browse platform accounts and suspend or reactivate them.",
+      "searchPlaceholder": "Search name, phone or email",
+      "allRoles": "All roles",
+      "empty": "No users match these filters.",
+      "pageInfo": "Page {page} of {total}",
+      "count": "{count} users",
+      "tabs": {
+        "ALL": "All",
+        "ACTIVE": "Active",
+        "SUSPENDED": "Suspended"
+      },
+      "columns": {
+        "name": "Name",
+        "contact": "Contact",
+        "role": "Role",
+        "status": "Status",
+        "joined": "Joined",
+        "actions": "Actions"
+      },
+      "status": {
+        "ACTIVE": "Active",
+        "SUSPENDED": "Suspended"
+      },
+      "you": "You",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "suspendTitle": "Suspend user",
+      "suspendDescription": "This blocks sign-in and revokes active refresh tokens.",
+      "reactivateTitle": "Reactivate user",
+      "reactivateDescription": "The user will be able to sign in again.",
+      "reason": "Reason",
+      "reasonHint": "Stored in the audit log.",
+      "reasonRequired": "A suspension reason is required.",
+      "saving": "Saving…",
+      "suspended": "User suspended.",
+      "reactivated": "User reactivated."
+    },
+    "errors": {
+      "loadFailed": "Could not load data. Please try again.",
+      "generic": "Something went wrong. Please try again."
     }
   },
   "search": {

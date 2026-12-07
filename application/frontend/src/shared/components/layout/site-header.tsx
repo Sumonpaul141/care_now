@@ -21,6 +21,9 @@ export function SiteHeader() {
 
   const isHospitalRole =
     user?.role === 'HOSPITAL_ADMIN' || user?.role === 'HOSPITAL_STAFF';
+  const isPlatformAdmin = user?.role === 'PLATFORM_ADMIN';
+  const adminHref = localeHref(locale, routes.admin.root);
+  const onAdminPanel = pathname.startsWith(adminHref);
   const hospitalConsoleHref = localeHref(locale, routes.hospital.root);
   const onHospitalConsole = pathname.startsWith(hospitalConsoleHref);
   const showHospitalLink =
@@ -51,6 +54,14 @@ export function SiteHeader() {
             />
           ) : user ? (
             <>
+              {isPlatformAdmin && !onAdminPanel ? (
+                <Link
+                  href={adminHref}
+                  className="rounded-md px-2 py-1 text-sm font-medium text-primary hover:text-primary/80"
+                >
+                  {dictionary.nav.adminPanel}
+                </Link>
+              ) : null}
               {showHospitalLink ? (
                 <Link
                   href={hospitalHref}

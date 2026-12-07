@@ -19,6 +19,11 @@ export const routes = {
     units: '/hospital/units',
     unit: (id: string) => `/hospital/units/${id}`,
   },
+  admin: {
+    root: '/admin',
+    hospitals: '/admin/hospitals',
+    users: '/admin/users',
+  },
 } as const;
 
 /** Prefixes an app path with the active locale. */

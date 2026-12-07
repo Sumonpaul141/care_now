@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { AuthModule } from './modules/auth/auth.module';
+import { AdminModule } from './modules/admin/admin.module';
 import { CareUnitModule } from './modules/care-unit/care-unit.module';
 import { HospitalModule } from './modules/hospital/hospital.module';
 import { SearchModule } from './modules/search/search.module';
@@ -18,6 +19,7 @@ import { SecurityModule } from './shared/security/security.module';
     DatabaseModule,
     SecurityModule,
     AuthModule,
+    AdminModule,
     HospitalModule,
     CareUnitModule,
     SearchModule,

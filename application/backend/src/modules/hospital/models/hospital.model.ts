@@ -1,4 +1,4 @@
-import type { HospitalStatus, HospitalType } from '@prisma/client';
+import type { CareUnitType, HospitalStatus, HospitalType } from '@prisma/client';
 
 export interface HospitalModel {
   id: string;
@@ -20,6 +20,9 @@ export interface HospitalModel {
   rejectionReason: string | null;
   profileReviewRequired: boolean;
   isActive: boolean;
+  /** Present only where care units were eagerly loaded (admin list). */
+  careUnitTypes?: CareUnitType[];
+  lastAvailabilityUpdateAt?: Date | null;
   reviewedById: string | null;
   reviewedAt: Date | null;
   createdAt: Date;
@@ -69,6 +72,7 @@ export interface ListHospitalsQuery {
   page: number;
   limit: number;
   status?: HospitalModel['status'];
+  type?: HospitalModel['type'];
   search?: string;
   city?: string;
   reviewRequired?: boolean;

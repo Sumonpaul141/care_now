@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { CareUnitType, PrismaClient } from '@prisma/client';
+import { CareUnitType, PrismaClient, UserRole } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
@@ -89,6 +90,14 @@ const systemConfigs = [
   },
 ];
 
+/** Default platform administrator, recreated by every migrate + seed (TASK-014). */
+const platformAdmin = {
+  fullName: process.env.PLATFORM_ADMIN_NAME ?? 'Sumon Paul',
+  phone: process.env.PLATFORM_ADMIN_PHONE ?? '+8801670738815',
+  email: process.env.PLATFORM_ADMIN_EMAIL ?? 'esssumon@gmail.com',
+  password: process.env.PLATFORM_ADMIN_PASSWORD ?? '123456',
+};
+
 async function main(): Promise<void> {
   for (const config of systemConfigs) {
     await prisma.systemConfig.upsert({
@@ -108,9 +117,31 @@ async function main(): Promise<void> {
       create: facility,
     });
   }
+
+  const admin = await prisma.user.upsert({
+    where: { phone: platformAdmin.phone },
+    update: {
+      role: UserRole.PLATFORM_ADMIN,
+      fullName: platformAdmin.fullName,
+      email: platformAdmin.email,
+      phoneVerifiedAt: new Date(),
+      isActive: true,
+    },
+    create: {
+      role: UserRole.PLATFORM_ADMIN,
+      fullName: platformAdmin.fullName,
+      phone: platformAdmin.phone,
+      email: platformAdmin.email,
+      passwordHash: await bcrypt.hash(platformAdmin.password, 12),
+      phoneVerifiedAt: new Date(),
+      preferredLocale: 'en',
+    },
+  });
+
   console.log(
     `Seeded ${systemConfigs.length} system config entries and ${facilities.length} facilities.`,
   );
+  console.log(`Platform admin ready: ${admin.phone}`);
 }
 
 main()

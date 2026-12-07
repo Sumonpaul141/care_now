@@ -1,4 +1,4 @@
-import type { HospitalStatus, HospitalType } from '@prisma/client';
+import type { CareUnitType, HospitalStatus, HospitalType } from '@prisma/client';
 
 export interface HospitalResponseDto {
   id: string;
@@ -20,6 +20,10 @@ export interface HospitalResponseDto {
   rejectionReason: string | null;
   profileReviewRequired: boolean;
   isActive: boolean;
+  /** Care unit types present in the hospital; populated for the admin list. */
+  careUnitTypes: CareUnitType[];
+  /** Most recent availability update across care units; null when none. */
+  lastAvailabilityUpdateAt: Date | null;
   reviewedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;

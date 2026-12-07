@@ -68,6 +68,7 @@ export class HospitalRepository {
   ): Promise<{ items: HospitalModel[]; total: number }> {
     const where: Prisma.HospitalWhereInput = {
       ...(query.status ? { status: query.status } : {}),
+      ...(query.type ? { type: query.type } : {}),
       ...(query.city ? { city: { contains: query.city, mode: 'insensitive' } } : {}),
       ...(query.reviewRequired !== undefined
         ? { profileReviewRequired: query.reviewRequired }
@@ -87,6 +88,11 @@ export class HospitalRepository {
     const [records, total] = await this.prisma.$transaction([
       this.prisma.hospital.findMany({
         where,
+        include: {
+          careUnits: {
+            select: { type: true, lastAvailabilityUpdateAt: true },
+          },
+        },
         orderBy: [{ createdAt: 'desc' }],
         skip: (query.page - 1) * query.limit,
         take: query.limit,
@@ -94,7 +100,33 @@ export class HospitalRepository {
       this.prisma.hospital.count({ where }),
     ]);
 
-    return { items: records.map(toHospitalModel), total };
+    return {
+      items: records.map((record) => {
+        const model = toHospitalModel(record);
+        const lastUpdate = record.careUnits.reduce<Date | null>(
+          (latest, unit) =>
+            !latest || unit.lastAvailabilityUpdateAt > latest
+              ? unit.lastAvailabilityUpdateAt
+              : latest,
+          null,
+        );
+        return {
+          ...model,
+          careUnitTypes: [...new Set(record.careUnits.map((unit) => unit.type))],
+          lastAvailabilityUpdateAt: lastUpdate,
+        };
+      }),
+      total,
+    };
+  }
+
+  async listCities(): Promise<string[]> {
+    const rows = await this.prisma.hospital.findMany({
+      distinct: ['city'],
+      select: { city: true },
+      orderBy: { city: 'asc' },
+    });
+    return rows.map((row) => row.city);
   }
 
   private toUpdateData(input: UpdateHospitalInput): Prisma.HospitalUpdateInput {

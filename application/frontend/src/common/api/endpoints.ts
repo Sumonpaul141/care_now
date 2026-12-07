@@ -13,12 +13,19 @@ export const endpoints = {
   },
   hospital: {
     register: '/hospitals',
+    list: '/hospitals',
+    cities: '/hospitals/cities',
     me: '/hospitals/me',
     byId: (id: string) => `/hospitals/${id}`,
+    review: (id: string) => `/hospitals/${id}/review`,
     staff: (id: string) => `/hospitals/${id}/staff`,
     staffMember: (id: string, staffId: string) => `/hospitals/${id}/staff/${staffId}`,
     careUnits: (id: string) => `/hospitals/${id}/care-units`,
     careUnit: (id: string, unitId: string) => `/hospitals/${id}/care-units/${unitId}`,
+  },
+  admin: {
+    users: '/admin/users',
+    userStatus: (id: string) => `/admin/users/${id}/status`,
   },
   careUnit: {
     byId: (id: string) => `/care-units/${id}`,

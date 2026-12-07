@@ -10,6 +10,7 @@ Format: `- [ ] TASK-000 | Title | refs | area`
 
 ## Done
 
+- [x] TASK-014 | Platform admin panel — seed admin, admin users API, hospital review list, admin UI (dashboard/hospitals/users) | SRS `FR-HOS-03`, `FR-AUTH-*` | backend, frontend
 - [x] TASK-013 | Role-aware hospital entry points — header console link, profile hospital card, footer link | SRS `FR-HOS-*` | frontend
 - [x] TASK-012 | Frontend public search UI — list/detail/map using search API, filters, sort, pagination | SRS `FR-SR-*` | frontend
 - [x] TASK-011 | Care-unit update DTO exposes `status` (only CLOSED settable) and service applies it | backend

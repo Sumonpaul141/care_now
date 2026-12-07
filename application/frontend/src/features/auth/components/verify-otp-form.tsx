@@ -87,7 +87,6 @@ export function VerifyOtpForm({
     );
   }
 
-  const redirectTo = safeRedirectPath(next, localeHref(locale, routes.home));
   const activePurpose: OtpPurpose = purpose;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -107,7 +106,11 @@ export function VerifyOtpForm({
       if (result.tokens && result.user) {
         signIn({ user: result.user, tokens: result.tokens });
         clearOtpChallenge();
-        router.replace(redirectTo);
+        const fallback =
+          result.user.role === 'PLATFORM_ADMIN'
+            ? localeHref(locale, routes.admin.root)
+            : localeHref(locale, routes.home);
+        router.replace(safeRedirectPath(next, fallback));
         return;
       }
 
