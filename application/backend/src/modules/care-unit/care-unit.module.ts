@@ -13,5 +13,6 @@ import { FacilityService } from './services/facility.service';
   imports: [AppConfigModule, HospitalModule],
   controllers: [HospitalCareUnitController, CareUnitController, FacilityController],
   providers: [CareUnitService, FacilityService, CareUnitRepository, FacilityRepository],
+  exports: [CareUnitRepository],
 })
 export class CareUnitModule {}

@@ -1,10 +1,14 @@
 import type { PaginationMeta } from '@/common/types/api-response.types';
 import type { UserRole } from '@/common/types/auth.types';
 import type {
+  CareUnitDto,
   CareUnitType,
   HospitalDto,
+  HospitalStaffDto,
   HospitalStatus,
   HospitalType,
+  RegisterHospitalPayload,
+  StaffOtpDto,
 } from '@/common/types/hospital.types';
 
 export type AdminUserStatus = 'ACTIVE' | 'SUSPENDED';
@@ -66,4 +70,33 @@ export interface AdminHospitalListQuery {
 export interface AdminHospitalListResult {
   items: AdminHospitalDto[];
   meta: PaginationMeta;
+}
+
+export interface AdminHospitalOwnerInput {
+  fullName: string;
+  phone: string;
+  email?: string;
+  preferredLocale?: 'en' | 'bn';
+}
+
+export interface AdminHospitalCareUnitInput {
+  name: string;
+  type: CareUnitType;
+  floorBlock?: string;
+  totalBeds: number;
+  availableBeds: number;
+  pricePerDayMinor: number;
+  notes?: string;
+}
+
+export interface CreateAdminHospitalPayload extends RegisterHospitalPayload {
+  admin: AdminHospitalOwnerInput;
+  careUnits?: AdminHospitalCareUnitInput[];
+}
+
+export interface CreatedAdminHospitalDto {
+  hospital: HospitalDto;
+  owner: HospitalStaffDto;
+  otp?: StaffOtpDto;
+  careUnits: CareUnitDto[];
 }

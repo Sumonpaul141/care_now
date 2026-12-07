@@ -22,6 +22,8 @@ export const routes = {
   admin: {
     root: '/admin',
     hospitals: '/admin/hospitals',
+    newHospital: '/admin/hospitals/new',
+    editHospital: (id: string) => `/admin/hospitals/${id}/edit`,
     users: '/admin/users',
   },
 } as const;

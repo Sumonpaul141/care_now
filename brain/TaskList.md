@@ -10,6 +10,8 @@ Format: `- [ ] TASK-000 | Title | refs | area`
 
 ## Done
 
+- [x] TASK-016 | Platform admin edit hospital — `PATCH /admin/hospitals/:id` authoritative update (no profile-review flag) + `HOSPITAL_UPDATED` audit; **Edit** action beside **Review** in the list; `/[locale]/admin/hospitals/[id]/edit` page reusing the hospital profile editor (review notice hidden) | SRS `FR-HOS-03` | backend, frontend
+- [x] TASK-015 | Platform admin create hospital — `POST /admin/hospitals` creates verified hospital + owner (promote/create + OTP) + optional care units atomically; admin create page with Create hospital button | SRS `FR-HOS-03`, `FR-AUTH-*` | backend, frontend
 - [x] TASK-014 | Platform admin panel — seed admin, admin users API, hospital review list, admin UI (dashboard/hospitals/users) | SRS `FR-HOS-03`, `FR-AUTH-*` | backend, frontend
 - [x] TASK-013 | Role-aware hospital entry points — header console link, profile hospital card, footer link | SRS `FR-HOS-*` | frontend
 - [x] TASK-012 | Frontend public search UI — list/detail/map using search API, filters, sort, pagination | SRS `FR-SR-*` | frontend

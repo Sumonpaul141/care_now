@@ -15,6 +15,10 @@ import { HospitalService } from './services/hospital.service';
     HospitalRepository,
     HospitalStaffRepository,
   ],
-  exports: [HospitalAccessService],
+  exports: [
+    HospitalAccessService,
+    HospitalRepository,
+    HospitalStaffRepository,
+  ],
 })
 export class HospitalModule {}

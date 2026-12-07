@@ -27,17 +27,40 @@ import { Select } from '@/shared/components/ui/select';
 import { Textarea } from '@/shared/components/ui/textarea';
 import { useDictionary } from '@/shared/providers/locale-provider';
 
+export interface HospitalProfileUpdate {
+  mutateAsync: (payload: UpdateHospitalPayload) => Promise<unknown>;
+  isPending: boolean;
+}
+
+interface HospitalProfileEditorProps {
+  hospital: HospitalDto;
+  update: HospitalProfileUpdate;
+  heading?: { title: string; description: string };
+  successMessage?: string;
+  showReviewNotice?: boolean;
+}
+
 export function HospitalProfileForm() {
   const hospitalQuery = useMyHospitalQuery();
 
   if (hospitalQuery.isLoading || !hospitalQuery.data) return <PageLoader />;
 
-  return <HospitalProfileEditor hospital={hospitalQuery.data} />;
+  return <HospitalProfileFormLoaded hospital={hospitalQuery.data} />;
 }
 
-function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
-  const dictionary = useDictionary();
+function HospitalProfileFormLoaded({ hospital }: { hospital: HospitalDto }) {
   const updateHospital = useUpdateHospitalMutation(hospital.id);
+  return <HospitalProfileEditor hospital={hospital} update={updateHospital} />;
+}
+
+export function HospitalProfileEditor({
+  hospital,
+  update,
+  heading,
+  successMessage,
+  showReviewNotice = true,
+}: HospitalProfileEditorProps) {
+  const dictionary = useDictionary();
 
   const [name, setName] = useState(hospital.name);
   const [type, setType] = useState<HospitalType>(hospital.type);
@@ -117,8 +140,8 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
     };
 
     try {
-      await updateHospital.mutateAsync(payload);
-      toast.success(dictionary.hospital.profile.success);
+      await update.mutateAsync(payload);
+      toast.success(successMessage ?? dictionary.hospital.profile.success);
     } catch (error) {
       setFieldErrors(fieldErrorsFrom(error));
       setFormError(messageOf(error, dictionary.hospital.errors.generic));
@@ -129,17 +152,25 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">
-          {dictionary.hospital.profile.title}
+          {heading?.title ?? dictionary.hospital.profile.title}
         </h1>
-        <p className="text-sm text-muted-foreground">{dictionary.hospital.profile.description}</p>
+        <p className="text-sm text-muted-foreground">
+          {heading?.description ?? dictionary.hospital.profile.description}
+        </p>
       </div>
 
-      <FormAlert tone="info">{dictionary.hospital.profile.reviewNotice}</FormAlert>
+      {showReviewNotice ? (
+        <FormAlert tone="info">{dictionary.hospital.profile.reviewNotice}</FormAlert>
+      ) : null}
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">{dictionary.hospital.profile.title}</CardTitle>
-          <CardDescription>{dictionary.hospital.profile.description}</CardDescription>
+          <CardTitle className="text-lg">
+            {heading?.title ?? dictionary.hospital.profile.title}
+          </CardTitle>
+          <CardDescription>
+            {heading?.description ?? dictionary.hospital.profile.description}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={(event) => void handleSubmit(event)} noValidate className="space-y-4">
@@ -156,7 +187,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   aria-invalid={Boolean(fieldErrors.name)}
-                  disabled={updateHospital.isPending}
+                  disabled={update.isPending}
                   required
                 />
               </FormField>
@@ -166,7 +197,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                   id="profileType"
                   value={type}
                   onChange={(event) => setType(event.target.value as HospitalType)}
-                  disabled={updateHospital.isPending}
+                  disabled={update.isPending}
                 >
                   {HOSPITAL_TYPES.map((option) => (
                     <option key={option} value={option}>
@@ -187,7 +218,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                 value={registrationNumber}
                 onChange={(event) => setRegistrationNumber(event.target.value)}
                 aria-invalid={Boolean(fieldErrors.registrationNumber)}
-                disabled={updateHospital.isPending}
+                disabled={update.isPending}
                 required
               />
             </FormField>
@@ -202,7 +233,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                 value={address}
                 onChange={(event) => setAddress(event.target.value)}
                 aria-invalid={Boolean(fieldErrors.address)}
-                disabled={updateHospital.isPending}
+                disabled={update.isPending}
                 required
               />
             </FormField>
@@ -218,7 +249,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                   value={city}
                   onChange={(event) => setCity(event.target.value)}
                   aria-invalid={Boolean(fieldErrors.city)}
-                  disabled={updateHospital.isPending}
+                  disabled={update.isPending}
                   required
                 />
               </FormField>
@@ -233,7 +264,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                   value={district}
                   onChange={(event) => setDistrict(event.target.value)}
                   aria-invalid={Boolean(fieldErrors.district)}
-                  disabled={updateHospital.isPending}
+                  disabled={update.isPending}
                   required
                 />
               </FormField>
@@ -248,7 +279,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                   value={division}
                   onChange={(event) => setDivision(event.target.value)}
                   aria-invalid={Boolean(fieldErrors.division)}
-                  disabled={updateHospital.isPending}
+                  disabled={update.isPending}
                   required
                 />
               </FormField>
@@ -269,7 +300,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                   value={latitude}
                   onChange={(event) => setLatitude(event.target.value)}
                   aria-invalid={Boolean(fieldErrors.latitude)}
-                  disabled={updateHospital.isPending}
+                  disabled={update.isPending}
                 />
               </FormField>
 
@@ -287,7 +318,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                   value={longitude}
                   onChange={(event) => setLongitude(event.target.value)}
                   aria-invalid={Boolean(fieldErrors.longitude)}
-                  disabled={updateHospital.isPending}
+                  disabled={update.isPending}
                 />
               </FormField>
             </div>
@@ -306,7 +337,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                   value={phone}
                   onChange={(event) => setPhone(event.target.value)}
                   aria-invalid={Boolean(fieldErrors.phone)}
-                  disabled={updateHospital.isPending}
+                  disabled={update.isPending}
                   required
                 />
               </FormField>
@@ -324,7 +355,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                   value={emergencyPhone}
                   onChange={(event) => setEmergencyPhone(event.target.value)}
                   aria-invalid={Boolean(fieldErrors.emergencyPhone)}
-                  disabled={updateHospital.isPending}
+                  disabled={update.isPending}
                   required
                 />
               </FormField>
@@ -341,7 +372,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 aria-invalid={Boolean(fieldErrors.email)}
-                disabled={updateHospital.isPending}
+                disabled={update.isPending}
               />
             </FormField>
 
@@ -354,7 +385,7 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                 id="profileDocuments"
                 value={documents}
                 onChange={(event) => setDocuments(event.target.value)}
-                disabled={updateHospital.isPending}
+                disabled={update.isPending}
               />
             </FormField>
 
@@ -363,15 +394,15 @@ function HospitalProfileEditor({ hospital }: { hospital: HospitalDto }) {
                 type="checkbox"
                 checked={allowQueuing}
                 onChange={(event) => setAllowQueuing(event.target.checked)}
-                disabled={updateHospital.isPending}
+                disabled={update.isPending}
                 className="size-4 rounded border-input"
               />
               {dictionary.hospital.onboarding.allowQueuing}
             </label>
 
             <div className="flex justify-end">
-              <Button type="submit" disabled={updateHospital.isPending}>
-                {updateHospital.isPending
+              <Button type="submit" disabled={update.isPending}>
+                {update.isPending
                   ? dictionary.hospital.profile.submitting
                   : dictionary.hospital.profile.submit}
               </Button>

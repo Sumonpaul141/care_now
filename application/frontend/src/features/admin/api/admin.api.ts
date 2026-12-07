@@ -7,9 +7,12 @@ import type {
   AdminUserDto,
   AdminUserListQuery,
   AdminUserListResult,
+  CreateAdminHospitalPayload,
+  CreatedAdminHospitalDto,
   ReviewHospitalPayload,
   UpdateUserStatusPayload,
 } from '@/common/types/admin.types';
+import type { HospitalDto, UpdateHospitalPayload } from '@/common/types/hospital.types';
 
 function buildQuery(query: Record<string, string | number | undefined>): string {
   const params = new URLSearchParams();
@@ -90,12 +93,41 @@ export async function listHospitalCities(): Promise<string[]> {
   return data;
 }
 
+export async function createAdminHospital(
+  payload: CreateAdminHospitalPayload,
+): Promise<CreatedAdminHospitalDto> {
+  const { data } = await apiRequest<CreatedAdminHospitalDto>(
+    endpoints.admin.hospitals,
+    {
+      method: 'POST',
+      body: payload,
+    },
+  );
+  return data;
+}
+
 export async function reviewHospital(
   id: string,
   payload: ReviewHospitalPayload,
 ): Promise<AdminHospitalDto> {
   const { data } = await apiRequest<AdminHospitalDto>(endpoints.hospital.review(id), {
     method: 'POST',
+    body: payload,
+  });
+  return data;
+}
+
+export async function getAdminHospital(id: string): Promise<HospitalDto> {
+  const { data } = await apiRequest<HospitalDto>(endpoints.hospital.byId(id));
+  return data;
+}
+
+export async function updateAdminHospital(
+  id: string,
+  payload: UpdateHospitalPayload,
+): Promise<HospitalDto> {
+  const { data } = await apiRequest<HospitalDto>(endpoints.admin.hospital(id), {
+    method: 'PATCH',
     body: payload,
   });
   return data;

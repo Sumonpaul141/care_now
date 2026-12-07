@@ -4,14 +4,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   AdminHospitalListQuery,
   AdminUserListQuery,
+  CreateAdminHospitalPayload,
   ReviewHospitalPayload,
   UpdateUserStatusPayload,
 } from '@/common/types/admin.types';
+import type { UpdateHospitalPayload } from '@/common/types/hospital.types';
 import {
+  createAdminHospital,
+  getAdminHospital,
   listAdminHospitals,
   listAdminUsers,
   listHospitalCities,
   reviewHospital,
+  updateAdminHospital,
   updateAdminUserStatus,
 } from './admin.api';
 
@@ -19,6 +24,7 @@ export const adminKeys = {
   all: ['admin'] as const,
   hospitals: (query: AdminHospitalListQuery) =>
     ['admin', 'hospitals', query] as const,
+  hospital: (id: string) => ['admin', 'hospital', id] as const,
   hospitalCities: ['admin', 'hospitals', 'cities'] as const,
   users: (query: AdminUserListQuery) => ['admin', 'users', query] as const,
 };
@@ -46,6 +52,38 @@ export function useReviewHospitalMutation() {
     mutationFn: ({ id, payload }: { id: string; payload: ReviewHospitalPayload }) =>
       reviewHospital(id, payload),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'hospitals'] });
+    },
+  });
+}
+
+export function useCreateAdminHospitalMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: { silentError: true },
+    mutationFn: (payload: CreateAdminHospitalPayload) => createAdminHospital(payload),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'hospitals'] });
+    },
+  });
+}
+
+export function useAdminHospitalQuery(id: string) {
+  return useQuery({
+    queryKey: adminKeys.hospital(id),
+    queryFn: () => getAdminHospital(id),
+    retry: false,
+    meta: { silentError: true },
+  });
+}
+
+export function useUpdateAdminHospitalMutation(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: { silentError: true },
+    mutationFn: (payload: UpdateHospitalPayload) => updateAdminHospital(id, payload),
+    onSuccess: (hospital) => {
+      queryClient.setQueryData(adminKeys.hospital(id), hospital);
       void queryClient.invalidateQueries({ queryKey: ['admin', 'hospitals'] });
     },
   });

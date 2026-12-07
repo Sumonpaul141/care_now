@@ -24,6 +24,8 @@ export const endpoints = {
     careUnit: (id: string, unitId: string) => `/hospitals/${id}/care-units/${unitId}`,
   },
   admin: {
+    hospitals: '/admin/hospitals',
+    hospital: (id: string) => `/admin/hospitals/${id}`,
     users: '/admin/users',
     userStatus: (id: string) => `/admin/users/${id}/status`,
   },

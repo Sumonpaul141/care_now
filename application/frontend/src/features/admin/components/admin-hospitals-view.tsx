@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
+import { localeHref, routes } from '@/common/constants/routes.constants';
 import type {
   AdminHospitalDto,
   HospitalReviewDecision,
@@ -170,9 +172,14 @@ export function AdminHospitalsView() {
         <div>
           <p className="text-sm text-slate-500">{dict.description}</p>
         </div>
-        <Button variant="outline" size="sm" onClick={exportCsv} disabled={items.length === 0}>
-          {dict.export}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" asChild>
+            <Link href={localeHref(locale, routes.admin.newHospital)}>{dict.create}</Link>
+          </Button>
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={items.length === 0}>
+            {dict.export}
+          </Button>
+        </div>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -304,9 +311,18 @@ export function AdminHospitalsView() {
                     <HospitalStatusBadge status={hospital.status} />
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="outline" size="sm" onClick={() => openReview(hospital)}>
-                      {dict.review}
-                    </Button>
+                    <div className="flex justify-end gap-2">
+                      <Button variant="outline" size="sm" asChild>
+                        <Link
+                          href={localeHref(locale, routes.admin.editHospital(hospital.id))}
+                        >
+                          {dict.edit}
+                        </Link>
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => openReview(hospital)}>
+                        {dict.review}
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

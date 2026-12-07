@@ -46,6 +46,17 @@ export class HospitalRepository {
           ? { supportingDocuments: input.supportingDocuments }
           : {}),
         allowQueuing: input.allowQueuing,
+        ...(input.status !== undefined ? { status: input.status } : {}),
+        ...(input.rejectionReason !== undefined
+          ? { rejectionReason: input.rejectionReason }
+          : {}),
+        ...(input.profileReviewRequired !== undefined
+          ? { profileReviewRequired: input.profileReviewRequired }
+          : {}),
+        ...(input.reviewedById !== undefined
+          ? { reviewedById: input.reviewedById }
+          : {}),
+        ...(input.reviewedAt !== undefined ? { reviewedAt: input.reviewedAt } : {}),
       },
     });
     return toHospitalModel(record);

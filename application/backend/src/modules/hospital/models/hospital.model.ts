@@ -44,6 +44,11 @@ export interface CreateHospitalInput {
   email: string | null;
   supportingDocuments: string[] | null;
   allowQueuing: boolean;
+  status?: HospitalStatus;
+  rejectionReason?: string | null;
+  profileReviewRequired?: boolean;
+  reviewedById?: string | null;
+  reviewedAt?: Date | null;
 }
 
 export interface UpdateHospitalInput {
