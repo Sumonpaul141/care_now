@@ -36,7 +36,7 @@ import type { ReservationModel } from "../models/reservation.model";
 import type { CreateReservationRequestDto } from "../dtos/request/create-reservation.request.dto";
 import type { ListReservationsQueryDto } from "../dtos/request/list-reservations.query.dto";
 import type { ReservationResponseDto } from "../dtos/response/reservation.response.dto";
-import { UserRepository } from "src/modules/auth/repositories/user.repository";
+import { UserRepository } from "../../auth/repositories/user.repository";
 
 export interface ReservationPage {
   items: ReservationResponseDto[];
