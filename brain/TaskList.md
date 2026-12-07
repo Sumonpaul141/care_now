@@ -10,6 +10,7 @@ Format: `- [ ] TASK-000 | Title | refs | area`
 
 ## Done
 
+- [x] TASK-017 | Split frontend into `frontend_public` ((public)+(requester)+(hospital)) and `frontend_admin` ((admin) only); duplicate shared `common/`+`shared/` code, separate logins; admin trimmed to `(admin)` + login/verify/reset | ProjectStructure §4 | frontend
 - [x] TASK-016 | Platform admin edit hospital — `PATCH /admin/hospitals/:id` authoritative update (no profile-review flag) + `HOSPITAL_UPDATED` audit; **Edit** action beside **Review** in the list; `/[locale]/admin/hospitals/[id]/edit` page reusing the hospital profile editor (review notice hidden) | SRS `FR-HOS-03` | backend, frontend
 - [x] TASK-015 | Platform admin create hospital — `POST /admin/hospitals` creates verified hospital + owner (promote/create + OTP) + optional care units atomically; admin create page with Create hospital button | SRS `FR-HOS-03`, `FR-AUTH-*` | backend, frontend
 - [x] TASK-014 | Platform admin panel — seed admin, admin users API, hospital review list, admin UI (dashboard/hospitals/users) | SRS `FR-HOS-03`, `FR-AUTH-*` | backend, frontend

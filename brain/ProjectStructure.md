@@ -24,10 +24,11 @@ care_now/
 │   └── CareNowSRS.md
 └── application/
     ├── backend/                # NestJS API (TypeScript, Prisma)
-    └── frontend/               # Next.js web app (TypeScript, Tailwind, shadcn/ui)
+    ├── frontend_public/        # Next.js web app — public search, auth, requester, hospital console
+    └── frontend_admin/         # Next.js web app — platform admin panel only
 ```
 
-No shared workspace package between backend and frontend. No `infra/`, Docker, or CI configs in Phase 1.
+No shared workspace package between the backend and the frontends, and none between the two frontends (shared code is duplicated). No `infra/`, Docker, or CI configs in Phase 1.
 
 ---
 
@@ -205,11 +206,16 @@ Validation errors set `code: "VALIDATION_ERROR"` and put per-field messages in `
 
 ---
 
-## 4. Frontend (`application/frontend/`)
+## 4. Frontends (`application/frontend_public/` + `application/frontend_admin/`)
+
+Two independent Next.js apps share the same API but duplicate their `common/` + `shared/` code (no shared package). Separate bearer-token logins.
+
+- `frontend_public/` — `(public)` search + auth, `(requester)` profile/reserve, `(hospital)` hospital console. Features: `auth`, `search`, `hospital`.
+- `frontend_admin/` — `(admin)` platform panel only, plus a trimmed `auth` (login + OTP + password reset; no self-register) and the `hospital` feature reused for the hospital editor/badges. Features: `admin`, `auth`, `hospital`.
 
 ### 4.1 Rules
 
-1. **App Router with `[locale]` and role route groups.** `en` and `bn` share one tree. Groups `(public)`, `(requester)`, `(doctor)`, `(hospital)`, `(admin)` add layouts and guards without adding URL segments. `src/app/` stays thin and composes from `src/features/`.
+1. **App Router with `[locale]` and role route groups.** `en` and `bn` share one tree. Groups `(public)`, `(requester)`, `(doctor)`, `(hospital)`, `(admin)` add layouts and guards without adding URL segments; the groups are split across the two apps (see above). `src/app/` stays thin and composes from `src/features/`.
 2. **One API client.** Every request goes through `common/api/api-client.ts`, which attaches the bearer token and `Accept-Language`, performs single-flight refresh on `AUTH_TOKEN_EXPIRED`, and unwraps the envelope. Failures throw a typed `ApiError` with `statusCode`, `code`, `message`, and `details`.
 3. **Global query handling.** `common/api/query-client.ts` wires `QueryCache` and `MutationCache` so unhandled `ApiError`s show a localized toast. Form mutations opt out and map `VALIDATION_ERROR` details to fields themselves.
 4. **Polling first.** Availability and status views poll with TanStack Query `refetchInterval`. Realtime WebSocket support is added later behind `shared/hooks/use-realtime-availability.ts`; components must not call `WebSocket` or `EventSource` directly.
@@ -228,49 +234,47 @@ flowchart TB
 
 ### 4.2 Tree
 
+Each app has the same root shape; only the route groups and features differ.
+
 ```text
-application/frontend/
-├── next.config.ts
-├── postcss.config.mjs                  # Tailwind v4 plugin
-├── components.json                     # shadcn/ui config
+application/frontend_public/            # public + requester + hospital console
+├── next.config.ts · postcss.config.mjs · components.json
 └── src/
-    ├── proxy.ts                        # locale redirect for unprefixed paths (Next 16)
+    ├── proxy.ts                        # / -> /en (or /bn)
     ├── app/
-    │   ├── globals.css                 # Tailwind import + shadcn tokens
-    │   └── [locale]/                   # root layout, since <html lang> needs the locale
-    │       ├── layout.tsx              # AppProviders: i18n, query client, auth, toaster
-    │       ├── error.tsx
-    │       ├── not-found.tsx
-    │       ├── (public)/               # home, search, care unit detail, auth pages
-    │       ├── (requester)/            # reservations, notifications, profile
-    │       ├── (doctor)/               # apply, dashboard
-    │       ├── (hospital)/             # onboarding, availability, units, inbox, staff
-    │       └── (admin)/                # verifications, moderation, facilities, config, reports, audit
+    │   ├── globals.css
+    │   └── [locale]/
+    │       ├── layout.tsx              # AppProviders + LocaleProvider
+    │       ├── error.tsx · not-found.tsx
+    │       ├── (public)/               # home, search, care-unit detail, auth (incl. register)
+    │       ├── (requester)/            # profile, reserve
+    │       └── (hospital)/             # onboarding, overview, profile, staff, units
     │
-    ├── common/                         # non-UI plumbing
-    │   ├── api/                        # api-client, api-error, query-client, endpoints
-    │   ├── types/                      # envelope and shared domain types
-    │   ├── constants/                  # routes, app constants
-    │   ├── i18n/                       # messages/en.json, messages/bn.json
-    │   └── utils/                      # cn, date, phone, form-error
+    ├── common/                         # api, types, constants, i18n, utils
+    ├── shared/                         # ui, layout, feedback, providers
+    └── features/
+        ├── auth/                       # login, register, verify, reset, profile, guards
+        ├── search/                     # public search list/detail/reserve
+        └── hospital/                   # hospital console + shared badges/profile editor
+
+application/frontend_admin/             # platform admin panel only
+├── next.config.ts · postcss.config.mjs · components.json
+└── src/
+    ├── proxy.ts                        # / -> /en/admin
+    ├── app/
+    │   ├── globals.css
+    │   └── [locale]/
+    │       ├── layout.tsx              # AppProviders + LocaleProvider
+    │       ├── error.tsx · not-found.tsx
+    │       ├── (public)/auth/          # login, verify, forgot/reset password (no register)
+    │       └── (admin)/                # dashboard, hospitals (list/new/edit), users
     │
-    ├── shared/                         # reusable UI and providers
-    │   ├── components/
-    │   │   ├── ui/                     # shadcn/ui primitives
-    │   │   ├── layout/                 # navbar, sidebar, emergency-banner, locale-switcher
-    │   │   └── feedback/               # loading, empty, error, status-badge, countdown
-    │   ├── hooks/
-    │   └── providers/
-    │
-    └── features/                       # one folder per domain
-        ├── auth/
-        ├── search/
-        ├── care-unit/
-        ├── reservation/
-        ├── doctor/
-        ├── hospital/
-        ├── notification/
-        └── admin/
+    ├── common/                         # api, types, constants, i18n, utils
+    ├── shared/                         # ui, layout, feedback, providers
+    └── features/
+        ├── admin/                      # platform admin views + api
+        ├── auth/                       # login, verify, reset, guards
+        └── hospital/                   # reused HospitalProfileEditor + badges
 ```
 
 Each feature folder uses the same shape: `api/` (hooks), `components/`, `schemas/` (Zod), `types/`.

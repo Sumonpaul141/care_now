@@ -3,7 +3,8 @@
 Critical care bed reservation for ICU, CCU, NICU and PICU. Patients and doctors see live availability across hospitals and reserve a bed without calling around.
 
 - `application/backend` — NestJS 11 REST API, Prisma 6, PostgreSQL
-- `application/frontend` — Next.js 16 App Router, Tailwind v4, shadcn/ui, TanStack Query
+- `application/frontend_public` — Next.js 16 App Router, Tailwind v4, shadcn/ui, TanStack Query (public + requester + hospital console)
+- `application/frontend_admin` — same stack (platform admin panel)
 - `brain/` — project decisions, tasks and progress
 - `docs/` — BRS and SRS (read-only reference)
 
@@ -31,7 +32,7 @@ Edit `application/backend/.env`:
 ```dotenv
 NODE_ENV=development
 PORT=3001
-CORS_ORIGIN=http://localhost:3000
+CORS_ORIGIN=http://localhost:3000,http://localhost:3002
 DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/carenow?schema=public
 ```
 
@@ -56,20 +57,27 @@ Health check: <http://localhost:3001/api/v1/health>
 
 For later schema changes, create a migration with `npm run prisma:migrate`.
 
-## 2. Frontend
+## 2. Frontends
 
-In a second terminal:
+Two independent apps share the same API. In separate terminals:
 
 ```bash
-cd application/frontend
+cd application/frontend_public
 cp .env.example .env.local
 npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>. `/` redirects to `/en` or `/bn` based on the browser language.
+```bash
+cd application/frontend_admin
+cp .env.example .env.local
+npm install
+npm run dev
+```
 
-`application/frontend/.env.local` only needs:
+Open <http://localhost:3000> (public) and <http://localhost:3002/admin> (admin). `/` redirects to `/en` or `/bn` based on the browser language; the admin app redirects to `/en/admin`.
+
+Each `.env.local` only needs:
 
 ```dotenv
 NEXT_PUBLIC_API_BASE_URL=http://localhost:3001/api/v1
@@ -104,9 +112,12 @@ SMS and email delivery are not wired yet. Outside production the OTP response in
 | backend | `npm run prisma:migrate` | Create and apply a migration |
 | backend | `npm run prisma:seed` | Seed default system configuration |
 | backend | `npm run prisma:studio` | Browse data |
-| frontend | `npm run dev` | Next.js dev server |
-| frontend | `npm run build` | Production build |
-| frontend | `npm start` | Serve the production build |
+| frontend_public | `npm run dev` | Next.js dev server (port 3000) |
+| frontend_public | `npm run build` | Production build |
+| frontend_public | `npm start` | Serve the production build |
+| frontend_admin | `npm run dev` | Next.js dev server (port 3002) |
+| frontend_admin | `npm run build` | Production build |
+| frontend_admin | `npm start` | Serve the production build |
 
 ## Project status
 

@@ -1,7 +1,7 @@
 # care_now — Agent Guide
 
 Critical Care Unit (ICU / CCU / NICU / PICU) reservation system.
-Code lives in `application/` (`backend/` NestJS, `frontend/` Next.js). Docs live in `brain/` and `docs/`.
+Code lives in `application/` (`backend/` NestJS, `frontend_public/` + `frontend_admin/` Next.js). Docs live in `brain/` and `docs/`.
 
 ## Session start
 
